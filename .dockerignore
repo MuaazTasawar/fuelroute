@@ -1,0 +1,10 @@
+# Everything is excluded, then only what the image needs is let in, so a secret can never be copied by accident.
+*
+!apps
+!config
+!tests
+!requirements
+!manage.py
+!pyproject.toml
+**/__pycache__
+**/*.pyc

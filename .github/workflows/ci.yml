@@ -1,0 +1,92 @@
+name: CI
+
+# The weekly run matters: a new advisory can turn the audit red with no code change.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, security, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # trust auth: the database exists only for this job.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: fuelroute
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fuelroute"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres@localhost:5432/fuelroute
+      REDIS_URL: redis://localhost:6379/1
+      # With this set, a test that needs PostgreSQL or Redis fails without it instead of skipping.
+      REQUIRE_SERVICES: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements/*.lock
+      - name: Install the locked dependencies
+        run: python -m pip install --require-hashes -r requirements/dev.lock
+      - name: Lock files match the requirements
+        run: |
+          python -m pip install "uv==0.8.17"
+          pwsh -NoProfile -File ./scripts/lock.ps1
+          git diff --exit-code -- requirements
+      - name: All checks
+        run: pwsh -NoProfile -File ./scripts/check.ps1 -SkipAudit
+
+  stack:
+    name: Build and start the stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start on a fresh clone, with no configuration
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Ready, with database and cache
+        run: |
+          curl -fsS http://localhost:8000/api/v1/health/ready/ | tee ready.json
+          grep -q '"database": "ok"' ready.json
+          grep -q '"cache": "ok"' ready.json
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+
+  audit:
+    name: Vulnerability audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Audit the locked production packages
+        run: |
+          python -m pip install "pip-audit>=2.10,<3.0"
+          pip-audit -r requirements/base.lock --require-hashes --disable-pip --progress-spinner off
