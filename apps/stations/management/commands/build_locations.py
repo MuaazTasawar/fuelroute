@@ -1,4 +1,4 @@
-"""Rebuilds data/station_locations.csv and data/places.csv from public sources.
+"""Rebuilds station_locations.csv, places.csv and usa_outline.json in data/ from public sources.
 
 Run by a developer when the price list gains stations, never by a server: the results are committed, so the API
 needs none of these sources. Sources and licences are in data/README.md.
@@ -8,12 +8,14 @@ import csv
 import io
 import json
 import re
+import struct
 import urllib.parse
 import urllib.request
 import zipfile
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from collections.abc import Iterator
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -21,12 +23,13 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.stations.importer import ImportFailed, read_prices
-from apps.stations.locate import Exit, ExitMap, Gazetteer, Source, highway_keys, locate
+from apps.stations.locate import Exit, ExitMap, Gazetteer, Point, Source, highway_keys, locate, town_key
 from apps.stations.states import US_CODES, US_STATES
 
 CENSUS = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_{}_national.zip"
 USGS = "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_National_Text.zip"
 OVERPASS = "https://overpass-api.de/api/interpreter"
+OUTLINE = "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_nation_5m.zip"
 EXITS_QUERY = """[out:json][timeout:600][maxsize:1500000000];
 area["ISO3166-1"="US"][admin_level=2]->.usa;
 node[highway=motorway_junction][ref](area.usa)->.exits;
@@ -88,6 +91,21 @@ def read_exits(text: str) -> list[Exit]:
     ]
 
 
+def read_outline(shapefile: bytes) -> list[list[Point]]:
+    """The rings of the one shape in the file, without the territories. Format: ESRI Shapefile, type 5."""
+    ring_count, point_count = struct.unpack_from("<2i", shapefile, 144)
+    starts = (*struct.unpack_from(f"<{ring_count}i", shapefile, 152), point_count)
+    values = struct.unpack_from(f"<{2 * point_count}d", shapefile, 152 + 4 * ring_count)
+    points = [(round(lat, 4), round(lon, 4)) for lon, lat in zip(values[::2], values[1::2], strict=True)]
+    rings = [points[a:b] for a, b in pairwise(starts)]
+    return [ring for ring in rings if in_a_state(*ring[0])]
+
+
+def in_a_state(latitude: float, longitude: float) -> bool:
+    """Territories lie south of Hawaii, or for the Northern Marianas far west of Alaska."""
+    return latitude > 18.85 and (longitude < -66 or longitude > 170)
+
+
 class Command(BaseCommand):
     help = "Developers only: downloads public map data and works out where each station is."
 
@@ -127,9 +145,16 @@ class Command(BaseCommand):
                 found[place.precision] += 1
         with (data / "places.csv").open("w", encoding="utf-8", newline="") as file:
             writer = csv.writer(file, lineterminator="\n")
-            writer.writerow(("name", "state", "latitude", "longitude"))
+            writer.writerow(("name", "state", "latitude", "longitude", "key"))
             places = sorted(towns.places(), key=lambda town: (town.state, town.name, town.point))
-            writer.writerows((t.name, t.state, f"{t.point[0]:.4f}", f"{t.point[1]:.4f}") for t in places)
+            # The key is stored because working out 168,000 of them would slow every start of the API.
+            writer.writerows(
+                (t.name, t.state, f"{t.point[0]:.4f}", f"{t.point[1]:.4f}", town_key(t.name)) for t in places
+            )
+        with zipfile.ZipFile(self._download(downloads / "census_outline.zip", OUTLINE)) as archive:
+            shape = archive.read(next(name for name in archive.namelist() if name.endswith(".shp")))
+        rings = read_outline(shape)
+        (data / "usa_outline.json").write_text(json.dumps(rings, separators=(",", ":")) + "\n", encoding="utf-8")
         self.stdout.write(f"Stations: {dict(found)}. Places: {len(places)}.")
 
     def _download(self, path: Path, url: str, query: str | None = None) -> Path:

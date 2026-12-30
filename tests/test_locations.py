@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import struct
 import zipfile
 from pathlib import Path
 
@@ -197,6 +198,12 @@ class TestBuildCommand:
             "Some Creek|Stream|Nevada|38.0|-117.0",
         )
         node = {"type": "node", "id": 7, "lat": 30.80, "lon": -97.62, "tags": {"ref": "271"}}
+        square = [(-100.0, 40.0), (-100.0, 41.0), (-99.0, 41.0), (-99.0, 40.0), (-100.0, 40.0)]
+        puerto_rico = [(-66.5, 18.0), (-66.5, 18.4), (-66.0, 18.4), (-66.5, 18.0)]
+        points = [value for point in square + puerto_rico for value in point]
+        shape = b"\0" * 144 + struct.pack("<2i2i18d", 2, 9, 0, 5, *points)
+        with zipfile.ZipFile(downloads / "census_outline.zip", "w") as archive:
+            archive.writestr("outline.shp", shape)
         way = {"type": "way", "id": 9, "nodes": [6, 7], "tags": {"ref": "I 35;US 79"}}
         (downloads / "osm_exits.json").write_text(json.dumps({"elements": [node, way]}))
         (data / "town_fixes.csv").write_text("name,state,latitude,longitude,note\nPinned,WV,38.2,-80.85,why\n")
@@ -228,6 +235,8 @@ class TestBuildCommand:
             ("Jarrell", "TX"),
             ("Pinned", "WV"),
         ]
+        rings = json.loads((data / "usa_outline.json").read_text())
+        assert rings == [[[40, -100], [41, -100], [41, -99], [40, -99], [40, -100]]]  # Puerto Rico is left out
 
     def test_downloads_once(self, folders: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
         downloads, data = folders
@@ -278,7 +287,9 @@ class TestCommittedFiles:
 
     def test_places_cover_big_cities_and_hamlets(self) -> None:
         with (DATA / "places.csv").open(encoding="utf-8", newline="") as file:
-            places = {(row["name"], row["state"]) for row in csv.DictReader(file)}
+            rows = list(csv.DictReader(file))
+        places = {(row["name"], row["state"]) for row in rows}
+        assert all(row["key"] == town_key(row["name"]) for row in rows)
         wanted = {("New York", "NY"), ("Los Angeles", "CA"), ("Chicago", "IL"), ("Washington", "DC")}
         assert wanted | {("Breezewood", "PA"), ("Raphine", "VA")} <= places
         assert {state for _, state in places} == US_CODES

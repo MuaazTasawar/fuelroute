@@ -17,7 +17,8 @@ DATABASES = {"default": {**env.db_url("DATABASE_URL"), "CONN_MAX_AGE": 60, "CONN
 if DATABASES["default"]["ENGINE"].endswith("postgresql"):
     # Without a limit, an unreachable database would hold a thread for minutes.
     DATABASES["default"].setdefault("OPTIONS", {}).setdefault("connect_timeout", 3)
-CACHES = {"default": redis_cache(env.str("REDIS_URL"))}
+REDIS_URL = env.str("REDIS_URL")  # required here
+CACHES = {"default": redis_cache(REDIS_URL)}
 LOGGING["handlers"]["console"]["formatter"] = env.str("LOG_FORMAT", default="json")
 
 STORAGES = {

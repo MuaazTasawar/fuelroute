@@ -3,6 +3,7 @@ djangorestframework>=3.18,<4.0
 django-environ>=0.14,<1.0
 drf-spectacular>=0.30,<1.0
 gunicorn>=27.0,<28.0
+httpx>=0.29,<1.0
 numpy>=2.6,<3.0
 psycopg[binary]>=3.3,<4.0
 redis[hiredis]>=8.2,<9.0

@@ -5,9 +5,10 @@
 | `fuel_prices.csv` | Fuel prices by truck stop, byte for byte as received | Provided with the brief |
 | `station_locations.csv` | Position of each US station | Built by `build_locations` |
 | `places.csv` | US towns, for the start and finish of a trip | Built by `build_locations` |
-| `town_fixes.csv` | 25 towns placed by hand, each with the reason | Written by hand |
+| `usa_outline.json` | Border of the 50 states and Washington DC | Built by `build_locations` |
+| `town_fixes.csv` | 32 towns placed by hand, each with the reason | Written by hand |
 
-The API needs only these files. It never contacts the sources below.
+The API needs only these files. It never contacts the sources these were built from.
 
 ## Rebuilding
 
@@ -51,3 +52,8 @@ Most of those 255 are chain stations, so independent stations may differ.
   [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 - Town positions come from the US Census Bureau's Gazetteer files and the USGS Geographic Names Information System,
   both in the public domain.
+
+## The border
+
+`usa_outline.json` is the Census Bureau's 1:5,000,000 outline of the 50 states and Washington DC, in the public domain.
+It decides whether coordinates are in the USA. Points within a few hundred metres of a border or a coast can be wrong.

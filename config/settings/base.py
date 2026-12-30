@@ -22,6 +22,8 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.common",
     "apps.stations",
+    "apps.places",
+    "apps.routing",
 ]
 
 MIDDLEWARE = [
@@ -83,6 +85,17 @@ def redis_cache(url: str) -> dict[str, Any]:
     }
 
 
+# Empty means no Redis: an in-memory cache, and a rate limit per process.
+REDIS_URL = env.str("REDIS_URL", default="")
+
+# Outside services. Their operators ask callers to identify the application.
+OUTGOING_USER_AGENT = env.str("OUTGOING_USER_AGENT", default="fuelroute/1.0")
+ROUTING_OSRM_URL = env.str("ROUTING_OSRM_URL", default="https://router.project-osrm.org").rstrip("/")
+# Seconds between calls. The public server allows one per second; use 0 for a server of your own.
+ROUTING_OSRM_INTERVAL = env.float("ROUTING_OSRM_INTERVAL", default=1.0)
+ROUTING_ORS_URL = env.str("ROUTING_ORS_URL", default="https://api.heigit.org/openrouteservice").rstrip("/")
+ORS_API_KEY = env.str("ORS_API_KEY", default="")
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
@@ -111,5 +124,9 @@ LOGGING: dict[str, Any] = {
     },
     "root": {"handlers": ["console"], "level": env.str("LOG_LEVEL", default="INFO")},
     # Replaces Django's own handlers (stderr, and email to admins), so each line is written once.
-    "loggers": {"django": {"handlers": [], "level": "INFO", "propagate": True}},
+    "loggers": {
+        "django": {"handlers": [], "level": "INFO", "propagate": True},
+        # At INFO it writes every address it calls, and those contain people's street addresses.
+        "httpx": {"level": "WARNING"},
+    },
 }

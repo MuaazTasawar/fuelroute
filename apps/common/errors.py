@@ -22,6 +22,18 @@ logger = logging.getLogger(__name__)
 RETRY_AFTER_SECONDS = "5"
 
 
+class Problem(exceptions.APIException):
+    """A failure with a code that clients can rely on and a message written for people."""
+
+    def __init__(self, status_code: int, code: str, message: str, details: Any = None, retry_after: int = 0) -> None:
+        super().__init__(message, code)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+        self.details = details
+        self.retry_after = retry_after
+
+
 def envelope(code: str, message: str, details: Any = None) -> dict[str, Any]:
     error: dict[str, Any] = {"code": code, "message": message}
     if details is not None:
@@ -49,7 +61,11 @@ def exception_handler(exc: Exception, context: dict[str, Any]) -> Response:
         )
 
     details = None
-    if isinstance(exc, exceptions.ValidationError):
+    if isinstance(exc, Problem):
+        code, message, details = exc.code, exc.message, exc.details
+        if exc.retry_after:
+            response["Retry-After"] = str(exc.retry_after)
+    elif isinstance(exc, exceptions.ValidationError):
         code, message, details = "invalid_input", "The request data is invalid.", response.data
     elif isinstance(exc, exceptions.ParseError):
         # The parser's own message can repeat what the client sent.
