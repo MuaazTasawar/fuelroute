@@ -30,6 +30,7 @@ COPY config ./config
 COPY apps ./apps
 COPY data ./data
 COPY tests ./tests
+COPY postman ./postman
 USER 10001:10001
 CMD ["pytest", "-q", "-p", "no:cacheprovider"]
 

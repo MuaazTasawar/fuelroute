@@ -1,0 +1,884 @@
+{
+  "info": {
+    "_postman_id": "5d0f6a52-7f0e-4c0b-9c55-0d6b7a1f2e34",
+    "name": "Fuelroute",
+    "description": "Cheapest fuel stops on a driving route in the USA.\n\nSet `base_url` in the collection's variables to the address of the API. After a successful request, open the **Visualize** tab to see the plan, or open `map_url` from the answer in a browser.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Trips",
+      "description": "Run them in order: the second one shows the cache.",
+      "item": [
+        {
+          "name": "Coast to coast",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const trip = pm.response.json();",
+                  "pm.test(\"The total is the sum of the stops\", () => {",
+                  "    const sum = trip.fuel_stops.reduce((total, stop) => total + stop.cost, 0);",
+                  "    pm.expect(trip.summary.total_fuel_cost).to.be.closeTo(sum, 0.005);",
+                  "});",
+                  "pm.test(\"No stretch is longer than 500 miles\", () => {",
+                  "    const miles = [0, ...trip.fuel_stops.map((stop) => stop.mile), trip.summary.distance_miles];",
+                  "    miles.slice(1).forEach((mile, n) => pm.expect(mile - miles[n]).to.be.at.most(500.2));",
+                  "});",
+                  "pm.test(\"Several stops\", () => pm.expect(trip.summary.fuel_stops).to.be.above(4));",
+                  "pm.test(\"At most one routing call\", () => pm.expect(trip.meta.routing_calls).to.be.at.most(1));",
+                  "",
+                  "// The Visualize tab: the route, the stops and the total, drawn without any outside service.",
+                  "const safe = (text) => String(text).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);",
+                  "const line = trip.geometry.coordinates;",
+                  "const shrink = Math.cos((trip.start.latitude * Math.PI) / 180);",
+                  "const xs = line.map((p) => p[0] * shrink);",
+                  "const ys = line.map((p) => -p[1]);",
+                  "const left = Math.min(...xs), top_ = Math.min(...ys);",
+                  "const scale = Math.min(720 / (Math.max(...xs) - left || 1), 300 / (Math.max(...ys) - top_ || 1));",
+                  "const at = (p) => [(20 + (p[0] * shrink - left) * scale).toFixed(1), (20 + (-p[1] - top_) * scale).toFixed(1)];",
+                  "const height = Math.round(40 + (Math.max(...ys) - top_) * scale);",
+                  "const dots = trip.fuel_stops.map((stop) => {",
+                  "    const [x, y] = at([stop.station.longitude, stop.station.latitude]);",
+                  "    return `<circle cx=\"${x}\" cy=\"${y}\" r=\"11\" fill=\"#f6c231\" stroke=\"#17211d\" stroke-width=\"2\"/><text x=\"${x}\" y=\"${+y + 4}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\">${stop.order}</text>`;",
+                  "}).join(\"\");",
+                  "const rows = trip.fuel_stops.map((stop) => `<tr><td>${stop.order}</td><td>${safe(stop.station.name)}</td><td>${safe(stop.station.city)}, ${safe(stop.station.state)}</td><td>${Math.round(stop.mile)}</td><td>${stop.gallons.toFixed(1)}</td><td>$${stop.price_per_gallon.toFixed(3)}</td><td>$${stop.cost.toFixed(2)}</td></tr>`).join(\"\");",
+                  "const html = `<div style=\"font:14px system-ui,sans-serif;color:#17211d;background:#fff;padding:16px;max-width:800px\">",
+                  "<h2 style=\"margin:0\">${safe(trip.start.label)} to ${safe(trip.finish.label)}</h2>",
+                  "<p>${trip.summary.distance_miles} miles, ${trip.summary.fuel_stops} fuel stops, <b>$${trip.summary.total_fuel_cost.toFixed(2)}</b> for fuel. Routing calls: ${trip.meta.routing_calls}.</p>",
+                  "<svg viewBox=\"0 0 760 ${height}\" width=\"100%\"><polyline points=\"${line.map((p) => at(p).join(\",\")).join(\" \")}\" fill=\"none\" stroke=\"#0a6143\" stroke-width=\"4\" stroke-linejoin=\"round\"/>${dots}</svg>",
+                  "<table cellpadding=\"6\" style=\"border-collapse:collapse;width:100%;text-align:left\"><tr><th></th><th>Station</th><th>Town</th><th>Mile</th><th>Gallons</th><th>Price</th><th>Cost</th></tr>${rows}</table></div>`;",
+                  "pm.visualizer.set(\"{{{html}}}\", { html });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "New York to Los Angeles, about 2,800 miles. Several stops."
+          }
+        },
+        {
+          "name": "The same trip again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const trip = pm.response.json();",
+                  "pm.test(\"No routing call\", () => pm.expect(trip.meta.routing_calls).to.eql(0));",
+                  "",
+                  "// The Visualize tab: the route, the stops and the total, drawn without any outside service.",
+                  "const safe = (text) => String(text).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);",
+                  "const line = trip.geometry.coordinates;",
+                  "const shrink = Math.cos((trip.start.latitude * Math.PI) / 180);",
+                  "const xs = line.map((p) => p[0] * shrink);",
+                  "const ys = line.map((p) => -p[1]);",
+                  "const left = Math.min(...xs), top_ = Math.min(...ys);",
+                  "const scale = Math.min(720 / (Math.max(...xs) - left || 1), 300 / (Math.max(...ys) - top_ || 1));",
+                  "const at = (p) => [(20 + (p[0] * shrink - left) * scale).toFixed(1), (20 + (-p[1] - top_) * scale).toFixed(1)];",
+                  "const height = Math.round(40 + (Math.max(...ys) - top_) * scale);",
+                  "const dots = trip.fuel_stops.map((stop) => {",
+                  "    const [x, y] = at([stop.station.longitude, stop.station.latitude]);",
+                  "    return `<circle cx=\"${x}\" cy=\"${y}\" r=\"11\" fill=\"#f6c231\" stroke=\"#17211d\" stroke-width=\"2\"/><text x=\"${x}\" y=\"${+y + 4}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\">${stop.order}</text>`;",
+                  "}).join(\"\");",
+                  "const rows = trip.fuel_stops.map((stop) => `<tr><td>${stop.order}</td><td>${safe(stop.station.name)}</td><td>${safe(stop.station.city)}, ${safe(stop.station.state)}</td><td>${Math.round(stop.mile)}</td><td>${stop.gallons.toFixed(1)}</td><td>$${stop.price_per_gallon.toFixed(3)}</td><td>$${stop.cost.toFixed(2)}</td></tr>`).join(\"\");",
+                  "const html = `<div style=\"font:14px system-ui,sans-serif;color:#17211d;background:#fff;padding:16px;max-width:800px\">",
+                  "<h2 style=\"margin:0\">${safe(trip.start.label)} to ${safe(trip.finish.label)}</h2>",
+                  "<p>${trip.summary.distance_miles} miles, ${trip.summary.fuel_stops} fuel stops, <b>$${trip.summary.total_fuel_cost.toFixed(2)}</b> for fuel. Routing calls: ${trip.meta.routing_calls}.</p>",
+                  "<svg viewBox=\"0 0 760 ${height}\" width=\"100%\"><polyline points=\"${line.map((p) => at(p).join(\",\")).join(\" \")}\" fill=\"none\" stroke=\"#0a6143\" stroke-width=\"4\" stroke-linejoin=\"round\"/>${dots}</svg>",
+                  "<table cellpadding=\"6\" style=\"border-collapse:collapse;width:100%;text-align:left\"><tr><th></th><th>Station</th><th>Town</th><th>Mile</th><th>Gallons</th><th>Price</th><th>Cost</th></tr>${rows}</table></div>`;",
+                  "pm.visualizer.set(\"{{{html}}}\", { html });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "Answered from the cache: `meta.routing_calls` is 0."
+          }
+        },
+        {
+          "name": "One stop",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const trip = pm.response.json();",
+                  "pm.test(\"The total is the sum of the stops\", () => {",
+                  "    const sum = trip.fuel_stops.reduce((total, stop) => total + stop.cost, 0);",
+                  "    pm.expect(trip.summary.total_fuel_cost).to.be.closeTo(sum, 0.005);",
+                  "});",
+                  "pm.test(\"No stretch is longer than 500 miles\", () => {",
+                  "    const miles = [0, ...trip.fuel_stops.map((stop) => stop.mile), trip.summary.distance_miles];",
+                  "    miles.slice(1).forEach((mile, n) => pm.expect(mile - miles[n]).to.be.at.most(500.2));",
+                  "});",
+                  "pm.test(\"One stop\", () => pm.expect(trip.summary.fuel_stops).to.eql(1));",
+                  "",
+                  "// The Visualize tab: the route, the stops and the total, drawn without any outside service.",
+                  "const safe = (text) => String(text).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);",
+                  "const line = trip.geometry.coordinates;",
+                  "const shrink = Math.cos((trip.start.latitude * Math.PI) / 180);",
+                  "const xs = line.map((p) => p[0] * shrink);",
+                  "const ys = line.map((p) => -p[1]);",
+                  "const left = Math.min(...xs), top_ = Math.min(...ys);",
+                  "const scale = Math.min(720 / (Math.max(...xs) - left || 1), 300 / (Math.max(...ys) - top_ || 1));",
+                  "const at = (p) => [(20 + (p[0] * shrink - left) * scale).toFixed(1), (20 + (-p[1] - top_) * scale).toFixed(1)];",
+                  "const height = Math.round(40 + (Math.max(...ys) - top_) * scale);",
+                  "const dots = trip.fuel_stops.map((stop) => {",
+                  "    const [x, y] = at([stop.station.longitude, stop.station.latitude]);",
+                  "    return `<circle cx=\"${x}\" cy=\"${y}\" r=\"11\" fill=\"#f6c231\" stroke=\"#17211d\" stroke-width=\"2\"/><text x=\"${x}\" y=\"${+y + 4}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\">${stop.order}</text>`;",
+                  "}).join(\"\");",
+                  "const rows = trip.fuel_stops.map((stop) => `<tr><td>${stop.order}</td><td>${safe(stop.station.name)}</td><td>${safe(stop.station.city)}, ${safe(stop.station.state)}</td><td>${Math.round(stop.mile)}</td><td>${stop.gallons.toFixed(1)}</td><td>$${stop.price_per_gallon.toFixed(3)}</td><td>$${stop.cost.toFixed(2)}</td></tr>`).join(\"\");",
+                  "const html = `<div style=\"font:14px system-ui,sans-serif;color:#17211d;background:#fff;padding:16px;max-width:800px\">",
+                  "<h2 style=\"margin:0\">${safe(trip.start.label)} to ${safe(trip.finish.label)}</h2>",
+                  "<p>${trip.summary.distance_miles} miles, ${trip.summary.fuel_stops} fuel stops, <b>$${trip.summary.total_fuel_cost.toFixed(2)}</b> for fuel. Routing calls: ${trip.meta.routing_calls}.</p>",
+                  "<svg viewBox=\"0 0 760 ${height}\" width=\"100%\"><polyline points=\"${line.map((p) => at(p).join(\",\")).join(\" \")}\" fill=\"none\" stroke=\"#0a6143\" stroke-width=\"4\" stroke-linejoin=\"round\"/>${dots}</svg>",
+                  "<table cellpadding=\"6\" style=\"border-collapse:collapse;width:100%;text-align:left\"><tr><th></th><th>Station</th><th>Town</th><th>Mile</th><th>Gallons</th><th>Price</th><th>Cost</th></tr>${rows}</table></div>`;",
+                  "pm.visualizer.set(\"{{{html}}}\", { html });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Dallas, TX\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "Chicago to Dallas, about 960 miles."
+          }
+        },
+        {
+          "name": "No stop needed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const trip = pm.response.json();",
+                  "pm.test(\"No stops and no cost\", () => {",
+                  "    pm.expect(trip.summary.fuel_stops).to.eql(0);",
+                  "    pm.expect(trip.summary.total_fuel_cost).to.eql(0);",
+                  "});",
+                  "",
+                  "// The Visualize tab: the route, the stops and the total, drawn without any outside service.",
+                  "const safe = (text) => String(text).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);",
+                  "const line = trip.geometry.coordinates;",
+                  "const shrink = Math.cos((trip.start.latitude * Math.PI) / 180);",
+                  "const xs = line.map((p) => p[0] * shrink);",
+                  "const ys = line.map((p) => -p[1]);",
+                  "const left = Math.min(...xs), top_ = Math.min(...ys);",
+                  "const scale = Math.min(720 / (Math.max(...xs) - left || 1), 300 / (Math.max(...ys) - top_ || 1));",
+                  "const at = (p) => [(20 + (p[0] * shrink - left) * scale).toFixed(1), (20 + (-p[1] - top_) * scale).toFixed(1)];",
+                  "const height = Math.round(40 + (Math.max(...ys) - top_) * scale);",
+                  "const dots = trip.fuel_stops.map((stop) => {",
+                  "    const [x, y] = at([stop.station.longitude, stop.station.latitude]);",
+                  "    return `<circle cx=\"${x}\" cy=\"${y}\" r=\"11\" fill=\"#f6c231\" stroke=\"#17211d\" stroke-width=\"2\"/><text x=\"${x}\" y=\"${+y + 4}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\">${stop.order}</text>`;",
+                  "}).join(\"\");",
+                  "const rows = trip.fuel_stops.map((stop) => `<tr><td>${stop.order}</td><td>${safe(stop.station.name)}</td><td>${safe(stop.station.city)}, ${safe(stop.station.state)}</td><td>${Math.round(stop.mile)}</td><td>${stop.gallons.toFixed(1)}</td><td>$${stop.price_per_gallon.toFixed(3)}</td><td>$${stop.cost.toFixed(2)}</td></tr>`).join(\"\");",
+                  "const html = `<div style=\"font:14px system-ui,sans-serif;color:#17211d;background:#fff;padding:16px;max-width:800px\">",
+                  "<h2 style=\"margin:0\">${safe(trip.start.label)} to ${safe(trip.finish.label)}</h2>",
+                  "<p>${trip.summary.distance_miles} miles, ${trip.summary.fuel_stops} fuel stops, <b>$${trip.summary.total_fuel_cost.toFixed(2)}</b> for fuel. Routing calls: ${trip.meta.routing_calls}.</p>",
+                  "<svg viewBox=\"0 0 760 ${height}\" width=\"100%\"><polyline points=\"${line.map((p) => at(p).join(\",\")).join(\" \")}\" fill=\"none\" stroke=\"#0a6143\" stroke-width=\"4\" stroke-linejoin=\"round\"/>${dots}</svg>",
+                  "<table cellpadding=\"6\" style=\"border-collapse:collapse;width:100%;text-align:left\"><tr><th></th><th>Station</th><th>Town</th><th>Mile</th><th>Gallons</th><th>Price</th><th>Cost</th></tr>${rows}</table></div>`;",
+                  "pm.visualizer.set(\"{{{html}}}\", { html });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Boston, MA\",\n  \"finish\": \"Philadelphia, PA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "Boston to Philadelphia is within one tank, so nothing is bought on the way."
+          }
+        },
+        {
+          "name": "Starting with 10 gallons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const trip = pm.response.json();",
+                  "pm.test(\"Fuel is needed on the way\", () => pm.expect(trip.summary.fuel_stops).to.be.above(0));",
+                  "",
+                  "// The Visualize tab: the route, the stops and the total, drawn without any outside service.",
+                  "const safe = (text) => String(text).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);",
+                  "const line = trip.geometry.coordinates;",
+                  "const shrink = Math.cos((trip.start.latitude * Math.PI) / 180);",
+                  "const xs = line.map((p) => p[0] * shrink);",
+                  "const ys = line.map((p) => -p[1]);",
+                  "const left = Math.min(...xs), top_ = Math.min(...ys);",
+                  "const scale = Math.min(720 / (Math.max(...xs) - left || 1), 300 / (Math.max(...ys) - top_ || 1));",
+                  "const at = (p) => [(20 + (p[0] * shrink - left) * scale).toFixed(1), (20 + (-p[1] - top_) * scale).toFixed(1)];",
+                  "const height = Math.round(40 + (Math.max(...ys) - top_) * scale);",
+                  "const dots = trip.fuel_stops.map((stop) => {",
+                  "    const [x, y] = at([stop.station.longitude, stop.station.latitude]);",
+                  "    return `<circle cx=\"${x}\" cy=\"${y}\" r=\"11\" fill=\"#f6c231\" stroke=\"#17211d\" stroke-width=\"2\"/><text x=\"${x}\" y=\"${+y + 4}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\">${stop.order}</text>`;",
+                  "}).join(\"\");",
+                  "const rows = trip.fuel_stops.map((stop) => `<tr><td>${stop.order}</td><td>${safe(stop.station.name)}</td><td>${safe(stop.station.city)}, ${safe(stop.station.state)}</td><td>${Math.round(stop.mile)}</td><td>${stop.gallons.toFixed(1)}</td><td>$${stop.price_per_gallon.toFixed(3)}</td><td>$${stop.cost.toFixed(2)}</td></tr>`).join(\"\");",
+                  "const html = `<div style=\"font:14px system-ui,sans-serif;color:#17211d;background:#fff;padding:16px;max-width:800px\">",
+                  "<h2 style=\"margin:0\">${safe(trip.start.label)} to ${safe(trip.finish.label)}</h2>",
+                  "<p>${trip.summary.distance_miles} miles, ${trip.summary.fuel_stops} fuel stops, <b>$${trip.summary.total_fuel_cost.toFixed(2)}</b> for fuel. Routing calls: ${trip.meta.routing_calls}.</p>",
+                  "<svg viewBox=\"0 0 760 ${height}\" width=\"100%\"><polyline points=\"${line.map((p) => at(p).join(\",\")).join(\" \")}\" fill=\"none\" stroke=\"#0a6143\" stroke-width=\"4\" stroke-linejoin=\"round\"/>${dots}</svg>",
+                  "<table cellpadding=\"6\" style=\"border-collapse:collapse;width:100%;text-align:left\"><tr><th></th><th>Station</th><th>Town</th><th>Mile</th><th>Gallons</th><th>Price</th><th>Cost</th></tr>${rows}</table></div>`;",
+                  "pm.visualizer.set(\"{{{html}}}\", { html });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Atlanta, GA\",\n  \"finish\": \"Nashville, TN\",\n  \"starting_fuel_gallons\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "The same kind of trip with a nearly empty tank."
+          }
+        },
+        {
+          "name": "From a street address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const trip = pm.response.json();",
+                  "pm.test(\"At most one address call\", () => pm.expect(trip.meta.address_calls).to.be.at.most(1));",
+                  "",
+                  "// The Visualize tab: the route, the stops and the total, drawn without any outside service.",
+                  "const safe = (text) => String(text).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);",
+                  "const line = trip.geometry.coordinates;",
+                  "const shrink = Math.cos((trip.start.latitude * Math.PI) / 180);",
+                  "const xs = line.map((p) => p[0] * shrink);",
+                  "const ys = line.map((p) => -p[1]);",
+                  "const left = Math.min(...xs), top_ = Math.min(...ys);",
+                  "const scale = Math.min(720 / (Math.max(...xs) - left || 1), 300 / (Math.max(...ys) - top_ || 1));",
+                  "const at = (p) => [(20 + (p[0] * shrink - left) * scale).toFixed(1), (20 + (-p[1] - top_) * scale).toFixed(1)];",
+                  "const height = Math.round(40 + (Math.max(...ys) - top_) * scale);",
+                  "const dots = trip.fuel_stops.map((stop) => {",
+                  "    const [x, y] = at([stop.station.longitude, stop.station.latitude]);",
+                  "    return `<circle cx=\"${x}\" cy=\"${y}\" r=\"11\" fill=\"#f6c231\" stroke=\"#17211d\" stroke-width=\"2\"/><text x=\"${x}\" y=\"${+y + 4}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\">${stop.order}</text>`;",
+                  "}).join(\"\");",
+                  "const rows = trip.fuel_stops.map((stop) => `<tr><td>${stop.order}</td><td>${safe(stop.station.name)}</td><td>${safe(stop.station.city)}, ${safe(stop.station.state)}</td><td>${Math.round(stop.mile)}</td><td>${stop.gallons.toFixed(1)}</td><td>$${stop.price_per_gallon.toFixed(3)}</td><td>$${stop.cost.toFixed(2)}</td></tr>`).join(\"\");",
+                  "const html = `<div style=\"font:14px system-ui,sans-serif;color:#17211d;background:#fff;padding:16px;max-width:800px\">",
+                  "<h2 style=\"margin:0\">${safe(trip.start.label)} to ${safe(trip.finish.label)}</h2>",
+                  "<p>${trip.summary.distance_miles} miles, ${trip.summary.fuel_stops} fuel stops, <b>$${trip.summary.total_fuel_cost.toFixed(2)}</b> for fuel. Routing calls: ${trip.meta.routing_calls}.</p>",
+                  "<svg viewBox=\"0 0 760 ${height}\" width=\"100%\"><polyline points=\"${line.map((p) => at(p).join(\",\")).join(\" \")}\" fill=\"none\" stroke=\"#0a6143\" stroke-width=\"4\" stroke-linejoin=\"round\"/>${dots}</svg>",
+                  "<table cellpadding=\"6\" style=\"border-collapse:collapse;width:100%;text-align:left\"><tr><th></th><th>Station</th><th>Town</th><th>Mile</th><th>Gallons</th><th>Price</th><th>Cost</th></tr>${rows}</table></div>`;",
+                  "pm.visualizer.set(\"{{{html}}}\", { html });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"233 S Wacker Dr, Chicago, IL 60606\",\n  \"finish\": \"Denver, CO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "A street address needs one extra call the first time, to find it."
+          }
+        },
+        {
+          "name": "From coordinates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const trip = pm.response.json();",
+                  "pm.test(\"The total is the sum of the stops\", () => {",
+                  "    const sum = trip.fuel_stops.reduce((total, stop) => total + stop.cost, 0);",
+                  "    pm.expect(trip.summary.total_fuel_cost).to.be.closeTo(sum, 0.005);",
+                  "});",
+                  "pm.test(\"No stretch is longer than 500 miles\", () => {",
+                  "    const miles = [0, ...trip.fuel_stops.map((stop) => stop.mile), trip.summary.distance_miles];",
+                  "    miles.slice(1).forEach((mile, n) => pm.expect(mile - miles[n]).to.be.at.most(500.2));",
+                  "});",
+                  "",
+                  "// The Visualize tab: the route, the stops and the total, drawn without any outside service.",
+                  "const safe = (text) => String(text).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);",
+                  "const line = trip.geometry.coordinates;",
+                  "const shrink = Math.cos((trip.start.latitude * Math.PI) / 180);",
+                  "const xs = line.map((p) => p[0] * shrink);",
+                  "const ys = line.map((p) => -p[1]);",
+                  "const left = Math.min(...xs), top_ = Math.min(...ys);",
+                  "const scale = Math.min(720 / (Math.max(...xs) - left || 1), 300 / (Math.max(...ys) - top_ || 1));",
+                  "const at = (p) => [(20 + (p[0] * shrink - left) * scale).toFixed(1), (20 + (-p[1] - top_) * scale).toFixed(1)];",
+                  "const height = Math.round(40 + (Math.max(...ys) - top_) * scale);",
+                  "const dots = trip.fuel_stops.map((stop) => {",
+                  "    const [x, y] = at([stop.station.longitude, stop.station.latitude]);",
+                  "    return `<circle cx=\"${x}\" cy=\"${y}\" r=\"11\" fill=\"#f6c231\" stroke=\"#17211d\" stroke-width=\"2\"/><text x=\"${x}\" y=\"${+y + 4}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\">${stop.order}</text>`;",
+                  "}).join(\"\");",
+                  "const rows = trip.fuel_stops.map((stop) => `<tr><td>${stop.order}</td><td>${safe(stop.station.name)}</td><td>${safe(stop.station.city)}, ${safe(stop.station.state)}</td><td>${Math.round(stop.mile)}</td><td>${stop.gallons.toFixed(1)}</td><td>$${stop.price_per_gallon.toFixed(3)}</td><td>$${stop.cost.toFixed(2)}</td></tr>`).join(\"\");",
+                  "const html = `<div style=\"font:14px system-ui,sans-serif;color:#17211d;background:#fff;padding:16px;max-width:800px\">",
+                  "<h2 style=\"margin:0\">${safe(trip.start.label)} to ${safe(trip.finish.label)}</h2>",
+                  "<p>${trip.summary.distance_miles} miles, ${trip.summary.fuel_stops} fuel stops, <b>$${trip.summary.total_fuel_cost.toFixed(2)}</b> for fuel. Routing calls: ${trip.meta.routing_calls}.</p>",
+                  "<svg viewBox=\"0 0 760 ${height}\" width=\"100%\"><polyline points=\"${line.map((p) => at(p).join(\",\")).join(\" \")}\" fill=\"none\" stroke=\"#0a6143\" stroke-width=\"4\" stroke-linejoin=\"round\"/>${dots}</svg>",
+                  "<table cellpadding=\"6\" style=\"border-collapse:collapse;width:100%;text-align:left\"><tr><th></th><th>Station</th><th>Town</th><th>Mile</th><th>Gallons</th><th>Price</th><th>Cost</th></tr>${rows}</table></div>`;",
+                  "pm.visualizer.set(\"{{{html}}}\", { html });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"33.749, -84.388\",\n  \"finish\": \"29.7604, -95.3698\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "Latitude first, then longitude."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mistakes",
+      "description": "Every error has a stable code, a message for people and a request ID.",
+      "item": [
+        {
+          "name": "No state",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is state_required\", () => pm.expect(pm.response.json().error.code).to.eql(\"state_required\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Springfield\",\n  \"finish\": \"Denver, CO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "Lists the states that have such a town."
+          }
+        },
+        {
+          "name": "Typing error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is unknown_place\", () => pm.expect(pm.response.json().error.code).to.eql(\"unknown_place\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Chcago, IL\",\n  \"finish\": \"Denver, CO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "Suggests the right name."
+          }
+        },
+        {
+          "name": "Outside the USA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is outside_usa\", () => pm.expect(pm.response.json().error.code).to.eql(\"outside_usa\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Toronto, ON\",\n  \"finish\": \"Denver, CO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "Both places must be in the USA."
+          }
+        },
+        {
+          "name": "No road",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is no_route\", () => pm.expect(pm.response.json().error.code).to.eql(\"no_route\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Honolulu, HI\",\n  \"finish\": \"Denver, CO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "One cannot drive from Hawaii."
+          }
+        },
+        {
+          "name": "No station in range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is no_station_in_range\", () => pm.expect(pm.response.json().error.code).to.eql(\"no_station_in_range\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"San Diego, CA\",\n  \"finish\": \"Seattle, WA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": "The price list has no stations along I-5 in California."
+          }
+        },
+        {
+          "name": "Missing field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is invalid_input\", () => pm.expect(pm.response.json().error.code).to.eql(\"invalid_input\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": \"Denver, CO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/routes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "routes",
+                ""
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service",
+      "description": "",
+      "item": [
+        {
+          "name": "Ready",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Everything works\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health/ready/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health",
+                "ready",
+                ""
+              ]
+            },
+            "description": "Checks the database and the cache."
+          }
+        },
+        {
+          "name": "OpenAPI schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/schema/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "schema",
+                ""
+              ]
+            },
+            "description": "The same as the page at /api/v1/docs/, for programs."
+          }
+        }
+      ]
+    }
+  ]
+}

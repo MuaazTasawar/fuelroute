@@ -1,0 +1,119 @@
+/* The colours of US highway signs: guide green for the route, warning yellow for the fuel stops. */
+:root {
+  --green: #0a6143;
+  --green-dark: #074631;
+  --yellow: #f6c231;
+  --ink: #17211d;
+  --muted: #55625c;
+  --line: #d5ddd8;
+  --paper: #ffffff;
+  --error: #a3231c;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  height: 100vh;
+  height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+#map { background: #dfe7e3; z-index: 0; }
+
+.panel { overflow-y: auto; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.panel > * { padding-inline: 24px; flex-shrink: 0; }
+
+header { background: var(--green); color: #fff; padding-block: 20px 18px; }
+h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; }
+header p { margin: 4px 0 0; }
+
+form { padding-block: 18px 4px; }
+label { display: block; margin-bottom: 4px; font-weight: 600; }
+input {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #87948d;
+  border-radius: 6px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  font-size: 16px; /* smaller text makes phones zoom in */
+}
+input[aria-invalid="true"] { border-color: var(--error); }
+.hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+button { font: inherit; cursor: pointer; }
+form button {
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--green);
+  font-weight: 600;
+}
+form button:hover { background: var(--green-dark); }
+form button:disabled { opacity: 0.6; cursor: progress; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+#message { padding-top: 14px; }
+#message:empty { display: none; }
+#message.error { color: var(--error); }
+#message .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#message .choices button {
+  padding: 5px 11px;
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  color: var(--green);
+  background: #fff;
+}
+
+.totals { display: grid; grid-template-columns: repeat(3, auto); gap: 14px 16px; margin: 20px 0 22px; }
+.totals .main { grid-column: 1 / -1; }
+dt { color: var(--muted); font-size: 13px; }
+dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.main dd { font-size: 36px; line-height: 1.15; font-weight: 700; }
+
+/* The trip as a strip map: one line, with everything at its mile. */
+.itinerary { list-style: none; margin: 0 0 18px; padding: 0; }
+.itinerary li { position: relative; padding: 0 0 18px 42px; }
+.itinerary li::before { content: ""; position: absolute; left: 13px; top: 6px; bottom: -6px; width: 4px; background: var(--green); }
+.itinerary li:last-child::before { display: none; }
+.itinerary .end::after {
+  content: ""; position: absolute; left: 8px; top: 4px; width: 14px; height: 14px;
+  border: 3px solid var(--green); border-radius: 50%; background: #fff;
+}
+.itinerary button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.itinerary button:hover .name { text-decoration: underline; }
+.itinerary .number { position: absolute; left: 1px; top: 0; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.row > :last-child { white-space: nowrap; }
+.small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.number {
+  display: grid; place-items: center;
+  width: 28px; height: 28px;
+  border: 2px solid var(--ink); border-radius: 5px;
+  color: var(--ink); background: var(--yellow);
+  font: 700 14px/1 "Segoe UI", system-ui, sans-serif;
+}
+.endpoint { border: 5px solid var(--green); border-radius: 50%; background: #fff; }
+
+footer { margin-top: auto; padding-block: 12px 18px; font-size: 13px; }
+a { color: var(--green); }
+.noscript { padding: 24px; }
+.leaflet-container { font: inherit; }
+.leaflet-popup-content { margin: 12px 16px; }
+
+@media (max-width: 800px) {
+  body { display: flex; flex-direction: column; height: auto; }
+  #map { order: -1; height: 45vh; }
+  .panel { overflow: visible; border: 0; }
+}

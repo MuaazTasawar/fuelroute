@@ -77,6 +77,11 @@ jobs:
         run: |
           docker compose run --rm migrate | tee import.txt
           grep -q '0 created, 0 updated, 0 removed, 6626 unchanged' import.txt
+      - name: Pages and their files are served
+        run: |
+          curl -fsS http://localhost:8000/ | grep -q 'id="map"'
+          curl -fsS -o /dev/null http://localhost:8000/static/web/map.js
+          curl -fsS -o /dev/null http://localhost:8000/api/v1/docs/
       - name: Logs
         if: failure()
         run: docker compose logs

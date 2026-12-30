@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuelroute: cheapest fuel stops on a US route</title>
+  <meta name="description" content="Plan a drive in the USA and see where fuel costs least on the way.">
+  <link rel="icon" href="{% static 'web/icon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'web/leaflet/leaflet.css' %}">
+  <link rel="stylesheet" href="{% static 'web/map.css' %}">
+  <script src="{% static 'web/leaflet/leaflet.js' %}" defer></script>
+  <script src="{% static 'web/map.js' %}" defer></script>
+</head>
+<body data-api="{% url 'routes' %}">
+  <main class="panel">
+    <header>
+      <h1>Fuelroute</h1>
+      <p>The cheapest fuel stops for a truck with a 500-mile range.</p>
+    </header>
+
+    <form id="trip" autocomplete="off">
+      <label for="start">Start</label>
+      <input id="start" name="start" required maxlength="200" placeholder="New York, NY" aria-describedby="formats">
+      <label for="finish">Finish</label>
+      <input id="finish" name="finish" required maxlength="200" placeholder="Los Angeles, CA" aria-describedby="formats">
+      <p id="formats" class="hint">City and state, a street address, or latitude and longitude.</p>
+      <button type="submit">Plan fuel stops</button>
+    </form>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <section id="result" hidden aria-label="Trip plan">
+      <dl class="totals">
+        <div class="main"><dt>Fuel bought on the way</dt><dd id="cost"></dd></div>
+        <div><dt>Distance</dt><dd id="distance"></dd></div>
+        <div><dt>Driving time</dt><dd id="duration"></dd></div>
+        <div><dt>Gallons bought</dt><dd id="gallons"></dd></div>
+      </dl>
+      <ol id="itinerary" class="itinerary"></ol>
+      <p id="note" class="hint"></p>
+    </section>
+
+    <footer><a href="{% url 'docs' %}">API documentation</a></footer>
+  </main>
+  <div id="map" role="region" aria-label="Map of the route and its fuel stops"></div>
+  <noscript><p class="noscript">This map needs JavaScript. The API works without it.</p></noscript>
+</body>
+</html>

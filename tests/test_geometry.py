@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 
 from apps.planner.corridor import EXIT_LIMIT_MILES, TOWN_LIMIT_MILES, stations_along
-from apps.planner.geometry import make_path, nearest_on_path
+from apps.planner.geometry import Path, make_path, nearest_on_path
+from apps.planner.simplify import TOLERANCE_MILES, simplify
 from apps.routing.base import Route
 from apps.stations.index import StationIndex
 from apps.stations.locate import miles_between
@@ -67,6 +68,27 @@ class TestNearest:
         path = make_path(np.array([[61.0, -150.0], [66.0, -150.0]]), 345)
         near = nearest_on_path(path, np.array([65.9]), np.array([-150.17]), 5)
         assert near.distance[0] == pytest.approx(miles_between((65.9, -150.17), (65.9, -150.0)), abs=0.03)
+
+
+class TestSimplify:
+    @pytest.mark.parametrize("seed", range(6))
+    def test_no_point_strays_further_than_the_tolerance(self, seed: int) -> None:
+        points = wandering_route(seed)
+        fewer = simplify(points)
+        assert len(fewer) < len(points) / 2
+        assert (fewer[0] == points[0]).all()
+        assert (fewer[-1] == points[-1]).all()
+        line = Path(fewer[:, 0], fewer[:, 1], np.arange(len(fewer), dtype=float))
+        strayed = nearest_on_path(line, points[:, 0], points[:, 1], 5.0).distance
+        assert strayed.max() < TOLERANCE_MILES * 1.1  # the two measure distances slightly differently
+
+    def test_small_and_strange_lines(self) -> None:
+        two = np.array([[40.0, -80.0], [41.0, -80.0]])
+        assert simplify(two).tolist() == two.tolist()
+        there_and_back = np.array([[40.0, -80.0], [41.0, -80.0], [40.0, -80.0]])
+        assert simplify(there_and_back).tolist() == there_and_back.tolist()
+        assert len(simplify(np.tile([40.0, -80.0], (50, 1)))) == 2
+        assert len(simplify(np.column_stack((np.linspace(40, 41, 500), np.full(500, -80.0))))) == 2
 
 
 class TestCorridor:

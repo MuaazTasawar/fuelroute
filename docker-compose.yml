@@ -32,6 +32,7 @@ x-app: &app
     DATABASE_URL: postgres://fuelroute:fuelroute@postgres:5432/fuelroute
     REDIS_URL: redis://redis:6379/0
     ORS_API_KEY: "${ORS_API_KEY:-}"
+    FUEL_STOP_COST: "${FUEL_STOP_COST:-5}"
     LOG_LEVEL: "${LOG_LEVEL:-INFO}"
     LOG_FORMAT: "${LOG_FORMAT:-text}"
 

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import environ
+from django.utils.csp import CSP
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 env = environ.Env()
@@ -20,16 +21,20 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "drf_spectacular_sidecar",
     "apps.common",
     "apps.stations",
     "apps.places",
     "apps.routing",
     "apps.planner",
+    "apps.api",
+    "apps.web",
 ]
 
 MIDDLEWARE = [
     "apps.common.request_id.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -96,6 +101,32 @@ ROUTING_OSRM_URL = env.str("ROUTING_OSRM_URL", default="https://router.project-o
 ROUTING_OSRM_INTERVAL = env.float("ROUTING_OSRM_INTERVAL", default=1.0)
 ROUTING_ORS_URL = env.str("ROUTING_ORS_URL", default="https://api.heigit.org/openrouteservice").rstrip("/")
 ORS_API_KEY = env.str("ORS_API_KEY", default="")
+
+# The truck of the brief. A tank holds range / miles per gallon = 50 gallons.
+VEHICLE_RANGE_MILES = env.float("VEHICLE_RANGE_MILES", default=500.0)
+VEHICLE_MILES_PER_GALLON = env.float("VEHICLE_MILES_PER_GALLON", default=10.0)
+# Dollars a stop must save to be worth making. 0 gives the lowest fuel cost, with about twice as many stops.
+FUEL_STOP_COST = env.float("FUEL_STOP_COST", default=5.0)
+
+# Pages load nothing from other sites. The map and the documentation allow what they need where they are defined.
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "img-src": [CSP.SELF, "data:"],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.NONE],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Fuelroute API",
+    "DESCRIPTION": "Driving routes in the USA with the cheapest places to buy fuel on the way.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Served from here rather than from a CDN.
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+}
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],

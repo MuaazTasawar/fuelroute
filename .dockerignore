@@ -4,6 +4,7 @@
 !config
 !data
 !tests
+!postman
 !requirements
 !manage.py
 !pyproject.toml
