@@ -110,7 +110,6 @@ jobs:
         run: |
           sudo install -d -o "$USER" /opt/fuelroute/releases
           cp -r . /opt/fuelroute/releases/first
-          cp -r . /opt/fuelroute/releases/second
           bash /opt/fuelroute/releases/first/deploy/release.sh first localhost
       - name: HTTPS works and plain HTTP leads there
         run: |
@@ -118,6 +117,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 308
       - name: A broken version is taken back
         run: |
+          # Copied only now, because a release removes every version but itself and the one before.
+          cp -r . /opt/fuelroute/releases/second
           echo 'raise SystemExit("broken on purpose")' > /opt/fuelroute/releases/second/config/wsgi.py
           if bash /opt/fuelroute/releases/second/deploy/release.sh second localhost; then exit 1; fi
           curl -ksSf https://localhost/api/v1/health/ready/ | grep '"status": "ok"'
