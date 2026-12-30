@@ -28,6 +28,7 @@ htmlcov/
 *.tfstate.*
 *.tfvars
 *.tfplan
+/deploy/terraform/known_hosts
 
 # Editors and tools
 .idea/

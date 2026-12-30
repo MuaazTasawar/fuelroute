@@ -15,12 +15,12 @@ services:
         condition: service_started
 
   fake-osrm:
-    image: fuelroute-api:local
+    image: fuelroute-api:${APP_VERSION:-local}
     command: ["python", "/load/fake_osrm.py"]
     volumes: ["./scripts/load:/load:ro"]
 
   load:
-    image: fuelroute-api:local
+    image: fuelroute-api:${APP_VERSION:-local}
     profiles: [load]
     entrypoint: ["python", "/load/load_test.py"]
     volumes: ["./scripts/load:/load:ro"]

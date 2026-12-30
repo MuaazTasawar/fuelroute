@@ -26,7 +26,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("scenario", choices=["known", "new", "mixed"])
     parser.add_argument("--url", default="http://api:8000")
-    parser.add_argument("--host", default="localhost", help="host name to send, one that the API accepts")
+    parser.add_argument("--host", help="host name to send, if not the one in the URL")
     parser.add_argument("--users", type=int, default=20)
     parser.add_argument("--seconds", type=float, default=20)
     parser.add_argument("--max-p95-ms", type=float, help="exit with 1 if the 95th percentile is higher")
@@ -38,12 +38,17 @@ def main() -> None:
     stop_at = time.monotonic() + options.seconds
     results: list[tuple[str, float]] = []
 
-    headers = {"Content-Type": "application/json", "Host": options.host}
+    address = urlsplit(options.url)
+    # Inside Docker the server is called "api", a name it does not accept.
+    headers = {
+        "Content-Type": "application/json",
+        "Host": options.host or ("localhost" if address.hostname == "api" else address.netloc),
+    }
+    connect = http.client.HTTPSConnection if address.scheme == "https" else http.client.HTTPConnection
 
     def user(number: int) -> None:
         rng = random.Random(f"{time.time()}-{number}")
-        host = urlsplit(options.url).netloc
-        connection = http.client.HTTPConnection(host, timeout=60)
+        connection = connect(address.netloc, timeout=60)
         while time.monotonic() < stop_at:
             new = options.scenario == "new" or (options.scenario == "mixed" and rng.random() < 0.1)
             trip = {"start": random_place(rng), "finish": random_place(rng)} if new else rng.choice(known)

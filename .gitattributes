@@ -2,6 +2,8 @@
 # These run inside Linux containers, where Windows line endings break them.
 *.sh          text eol=lf
 *.yml         text eol=lf
+*.tf          text eol=lf
+*.hcl         text eol=lf
 *.lock        text eol=lf
 Dockerfile    text eol=lf
 Caddyfile     text eol=lf

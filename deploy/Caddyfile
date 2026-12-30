@@ -1,0 +1,46 @@
+# HTTPS in front of the API. For a public host name Caddy gets and renews the certificate itself;
+# for "localhost" it signs its own.
+{
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 10s
+			idle 2m
+		}
+	}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# The API refuses anything above 16 KB with its own message. This stops what is far larger.
+	request_body {
+		max_size 64KB
+	}
+
+	header -Server
+
+	# Caddy replaces any X-Forwarded-For and X-Forwarded-Proto that a client sends.
+	reverse_proxy api:8000 {
+		# While a new version starts, requests wait here instead of failing.
+		lb_try_duration 30s
+		lb_try_interval 250ms
+		# A container that stops drops requests it has not read yet. Sending them again is safe, POST included:
+		# the API only calculates. That needs the whole body in memory.
+		lb_retry_match {
+			method GET HEAD POST
+		}
+		request_buffers 64KB
+		transport http {
+			dial_timeout 2s
+			response_header_timeout 40s
+			# gunicorn closes idle connections after 2 s; reusing one at that moment would fail.
+			keepalive 1s
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

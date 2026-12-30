@@ -1,0 +1,27 @@
+#cloud-config
+# Runs once, on the first start.
+package_update: true
+package_upgrade: true
+packages: [docker.io, docker-buildx, docker-compose-v2]
+
+# Room for building an image on a server with 2 GB of memory
+swap:
+  filename: /swapfile
+  size: 2G
+  maxsize: 2G
+
+write_files:
+  - path: /etc/sysctl.d/60-fuelroute.conf
+    content: |
+      vm.swappiness = 10
+  # Security updates that need a restart get one at a quiet hour. The containers start again by themselves.
+  - path: /etc/apt/apt.conf.d/60-fuelroute
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+
+runcmd:
+  - sysctl --system
+  - systemctl enable --now docker
+  - usermod -aG docker ubuntu
+  - install -d -o ubuntu -g ubuntu -m 750 /opt/fuelroute

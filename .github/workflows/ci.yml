@@ -91,6 +91,38 @@ jobs:
         if: failure()
         run: docker compose logs
 
+  deployment:
+    name: Deployment files and production stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.15.8"
+      - name: Terraform and shell files
+        run: |
+          terraform -chdir=deploy/terraform fmt -check
+          terraform -chdir=deploy/terraform init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=deploy/terraform validate
+          shellcheck deploy/*.sh
+      - name: Release as on the server, with a certificate that Caddy signs itself
+        run: |
+          sudo install -d -o "$USER" /opt/fuelroute/releases
+          cp -r . /opt/fuelroute/releases/first
+          cp -r . /opt/fuelroute/releases/second
+          bash /opt/fuelroute/releases/first/deploy/release.sh first localhost
+      - name: HTTPS works and plain HTTP leads there
+        run: |
+          curl -ksSf --retry 5 --retry-all-errors https://localhost/api/v1/health/ready/ | grep '"status": "ok"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 308
+      - name: A broken version is taken back
+        run: |
+          echo 'raise SystemExit("broken on purpose")' > /opt/fuelroute/releases/second/config/wsgi.py
+          if bash /opt/fuelroute/releases/second/deploy/release.sh second localhost; then exit 1; fi
+          curl -ksSf https://localhost/api/v1/health/ready/ | grep '"status": "ok"'
+          test "$(basename "$(readlink /opt/fuelroute/current)")" = first
+
   audit:
     name: Vulnerability audit
     runs-on: ubuntu-latest
