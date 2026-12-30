@@ -24,6 +24,8 @@ python manage.py import_stations
 The price list has addresses such as `I-55, EXIT 178` but no coordinates.
 
 1. The town is looked up in the Census list, then in the USGS list.
+   Census gives the middle of a city's area, water included, which for San Francisco is 30 miles out at sea. A city
+   with much water therefore gets the centre that USGS lists.
 2. If the address names an exit, the exit with that number **on that highway** within 15 miles of the town is used.
 
 | `precision` | Stations | Meaning |

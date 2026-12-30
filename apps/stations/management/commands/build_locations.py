@@ -7,6 +7,7 @@ needs none of these sources. Sources and licences are in data/README.md.
 import csv
 import io
 import json
+import math
 import re
 import struct
 import urllib.parse
@@ -23,7 +24,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.stations.importer import ImportFailed, read_prices
-from apps.stations.locate import Exit, ExitMap, Gazetteer, Point, Source, highway_keys, locate, town_key
+from apps.stations.locate import Exit, ExitMap, Gazetteer, Point, Source, highway_keys, locate, miles_between, town_key
 from apps.stations.states import US_CODES, US_STATES
 
 CENSUS = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_{}_national.zip"
@@ -55,7 +56,22 @@ def _table(text: str) -> Iterator[dict[str, str]]:
         yield {(key or "").strip(): (value or "").strip() for key, value in row.items() if key}
 
 
-def add_census(towns: Gazetteer, text: str, *, townships: bool) -> None:
+def town_center(name: str, row: dict[str, str], centers: Gazetteer) -> Point:
+    """Census gives the middle of a city's area, water included: for San Francisco that is 30 miles out at sea.
+
+    So a city with much water gets the centre that USGS lists, unless that is too far away to be the same town.
+    """
+    middle = float(row["INTPTLAT"]), float(row["INTPTLONG"])
+    land, water = float(row["ALAND_SQMI"]), float(row["AWATER_SQMI"])
+    if water < 0.3 * land:
+        return middle
+    radius = math.sqrt((land + water) / math.pi)
+    listed = [town.point for town in centers.find(name, row["USPS"])]
+    center = min(listed, key=lambda point: miles_between(point, middle), default=middle)
+    return center if miles_between(center, middle) <= 4 * radius else middle
+
+
+def add_census(towns: Gazetteer, text: str, centers: Gazetteer, *, townships: bool) -> None:
     for row in _table(text):
         if townships:
             source = Source.CENSUS_TOWNSHIP
@@ -64,8 +80,8 @@ def add_census(towns: Gazetteer, text: str, *, townships: bool) -> None:
         else:
             source = Source.CENSUS_CITY
         if row["USPS"] in US_CODES:
-            point = float(row["INTPTLAT"]), float(row["INTPTLONG"])
-            towns.add(census_name(row["NAME"]), row["USPS"], point, source)
+            name = census_name(row["NAME"])
+            towns.add(name, row["USPS"], town_center(name, row, centers), source)
 
 
 def add_usgs(towns: Gazetteer, text: str) -> None:
@@ -126,10 +142,13 @@ class Command(BaseCommand):
             for row in csv.DictReader(file):
                 point = float(row["latitude"]), float(row["longitude"])
                 towns.add(row["name"], row["state"], point, Source.CHECKED_BY_HAND)
+        usgs = self._zip_text(downloads / "usgs_names.zip", USGS)
+        centers = Gazetteer()
+        add_usgs(centers, usgs)
         for kind in ("place", "cousubs"):
             text = self._zip_text(downloads / f"census_{kind}.zip", CENSUS.format(kind))
-            add_census(towns, text, townships=kind == "cousubs")
-        add_usgs(towns, self._zip_text(downloads / "usgs_names.zip", USGS))
+            add_census(towns, text, centers, townships=kind == "cousubs")
+        add_usgs(towns, usgs)
         exits = ExitMap(
             read_exits(self._download(downloads / "osm_exits.json", OVERPASS, EXITS_QUERY).read_text("utf-8"))
         )

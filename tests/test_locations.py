@@ -183,19 +183,29 @@ class TestBuildCommand:
 
         zipped(
             "census_place.zip",
-            "USPS|NAME|LSAD|INTPTLAT|INTPTLONG   ",
-            "TX|Jarrell city|25|30.82|-97.60",
-            "OH|Milford city (balance)|25|39.17|-84.29",
-            "PR|San Juan zona urbana|62|18.4|-66.1",
-            "PA|Exton CDP|57|40.03|-75.63",
+            "USPS|NAME|LSAD|ALAND_SQMI|AWATER_SQMI|INTPTLAT|INTPTLONG   ",
+            "TX|Jarrell city|25|3|0|30.82|-97.60",
+            "OH|Milford city (balance)|25|4|0.1|39.17|-84.29",
+            "PR|San Juan zona urbana|62|9|9|18.4|-66.1",
+            "PA|Exton CDP|57|3|0|40.03|-75.63",
+            "CA|Bayside city|25|47|185|37.73|-123.03",
+            "CA|Dryland city|25|47|1|36.00|-119.00",
+            "CA|Farland city|25|1|1|35.00|-118.00",
         )
-        zipped("census_cousubs.zip", "USPS|NAME|INTPTLAT|INTPTLONG", "NJ|Clinton township|40.6|-74.8")
+        zipped(
+            "census_cousubs.zip",
+            "USPS|NAME|ALAND_SQMI|AWATER_SQMI|INTPTLAT|INTPTLONG",
+            "NJ|Clinton township|30|1|40.6|-74.8",
+        )
         zipped(
             "usgs_names.zip",
             "feature_name|feature_class|state_name|prim_lat_dec|prim_long_dec",
             'Old "Town (historical)|Populated Place|Nevada|38.0|-117.0',
             "Lost Town|Populated Place|Nevada|0.0|0.0",
             "Some Creek|Stream|Nevada|38.0|-117.0",
+            "Bayside|Populated Place|California|37.78|-122.42",
+            "Dryland|Populated Place|California|36.10|-119.00",
+            "Farland|Populated Place|California|35.50|-118.00",
         )
         node = {"type": "node", "id": 7, "lat": 30.80, "lon": -97.62, "tags": {"ref": "271"}}
         square = [(-100.0, 40.0), (-100.0, 41.0), (-99.0, 41.0), (-99.0, 40.0), (-100.0, 40.0)]
@@ -226,14 +236,22 @@ class TestBuildCommand:
             "46,,,missing,",
         ]
         with (data / "places.csv").open(newline="") as file:
-            names = [(row["name"], row["state"]) for row in csv.DictReader(file)]
-        assert names == [
+            rows = list(csv.DictReader(file))
+        assert [(row["name"], row["state"]) for row in rows] == [
+            ("Bayside", "CA"),
+            ("Dryland", "CA"),
+            ("Farland", "CA"),
             ("Clinton", "NJ"),
             ('Old "Town', "NV"),
             ("Milford", "OH"),
             ("Exton", "PA"),
             ("Jarrell", "TX"),
             ("Pinned", "WV"),
+        ]
+        assert [row["latitude"] for row in rows[:3]] == [
+            "37.7800",  # mostly water: the town centre, not the middle of the bay
+            "36.0000",  # mostly land: the middle is fine
+            "35.0000",  # the other list means a different town, 35 miles away
         ]
         rings = json.loads((data / "usa_outline.json").read_text())
         assert rings == [[[40, -100], [41, -100], [41, -99], [40, -99], [40, -100]]]  # Puerto Rico is left out
@@ -293,6 +311,22 @@ class TestCommittedFiles:
         wanted = {("New York", "NY"), ("Los Angeles", "CA"), ("Chicago", "IL"), ("Washington", "DC")}
         assert wanted | {("Breezewood", "PA"), ("Raphine", "VA")} <= places
         assert {state for _, state in places} == US_CODES
+
+    @pytest.mark.parametrize(
+        ("name", "state", "center"),
+        [
+            ("San Francisco", "CA", (37.7793, -122.4193)),
+            ("New Orleans", "LA", (29.9546, -90.0751)),
+            ("Galveston", "TX", (29.3013, -94.7977)),
+            ("Corpus Christi", "TX", (27.8006, -97.3964)),
+            ("Boston", "MA", (42.3601, -71.0589)),
+            ("Portland", "ME", (43.6591, -70.2568)),
+        ],
+    )
+    def test_cities_by_the_water_are_on_land(self, name: str, state: str, center: tuple[float, float]) -> None:
+        with (DATA / "places.csv").open(encoding="utf-8", newline="") as file:
+            row = next(row for row in csv.DictReader(file) if (row["name"], row["state"]) == (name, state))
+        assert miles_between((float(row["latitude"]), float(row["longitude"])), center) < 1.5
 
 
 def test_state_codes() -> None:

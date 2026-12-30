@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "apps.stations",
     "apps.places",
     "apps.routing",
+    "apps.planner",
 ]
 
 MIDDLEWARE = [

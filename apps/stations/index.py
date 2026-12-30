@@ -29,6 +29,7 @@ class StationIndex:
     latitude: NDArray[np.float64]
     longitude: NDArray[np.float64]
     price: NDArray[np.float64]
+    at_exit: NDArray[np.bool_]  # placed at its exit, so more precisely than at its town
     stations: tuple[Station, ...]
 
     def __len__(self) -> int:
@@ -51,6 +52,7 @@ def _load(version: int) -> StationIndex:
         np.array([s.latitude for s in stations], dtype=np.float64),
         np.array([s.longitude for s in stations], dtype=np.float64),
         np.array([float(s.price) for s in stations], dtype=np.float64),
+        np.array([s.precision == Station.Precision.EXIT for s in stations], dtype=np.bool_),
     )
     for array in arrays:
         array.setflags(write=False)  # shared by every thread

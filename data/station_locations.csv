@@ -182,7 +182,7 @@ station_id,latitude,longitude,precision,matched
 1340,40.14969,-74.70768,town,"Bordentown, NJ"
 1342,40.86129,-74.36429,exit,I-80 exit 47B
 1344,41.08871,-74.14376,town,"Mahwah, NJ"
-1348,40.00310,-75.03589,town,"Palmyra, NJ"
+1348,40.00706,-75.02823,town,"Palmyra, NJ"
 1356,35.18599,-107.90324,exit,I-40 exit 79
 1364,41.67447,-86.61990,town,"Rolling Prairie, IN"
 1372,40.75517,-81.40461,exit,I-77 exit 101
@@ -337,7 +337,7 @@ station_id,latitude,longitude,precision,matched
 2306,34.86146,-81.00563,exit,I-77 exit 73
 2310,35.02859,-85.35985,exit,I-24 exit 175
 2311,35.72416,-86.32257,exit,I-24 exit 89
-2331,36.86385,-76.36237,town,"Portsmouth, VA"
+2331,36.83543,-76.29827,town,"Portsmouth, VA"
 2336,36.93750,-80.99689,exit,I-77 exit 77
 2340,45.54159,-90.29507,town,"Prentice, WI"
 2557,32.97452,-96.31911,exit,I-30 exit 77B
@@ -511,7 +511,7 @@ station_id,latitude,longitude,precision,matched
 4035,35.28494,-93.09629,exit,I-40 exit 84
 4062,37.00440,-79.88476,town,"Rocky Mount, VA"
 4063,31.35393,-89.34894,exit,I-59 exit 67
-4080,25.77516,-80.20861,town,"Miami, FL"
+4080,25.77427,-80.19366,town,"Miami, FL"
 4101,36.30843,-95.31691,town,"Pryor, OK"
 4113,36.40670,-97.86986,town,"Enid, OK"
 4115,33.88951,-84.26270,exit,I-85 exit 96
@@ -611,7 +611,7 @@ station_id,latitude,longitude,precision,matched
 4885,38.87341,-89.37953,exit,I-70 exit 45
 4887,41.55344,-84.14014,town,"Wauseon, OH"
 4894,39.53284,-86.79561,exit,I-70 exit 41
-4905,41.45589,-82.71444,town,"Sandusky, OH"
+4905,41.44894,-82.70796,town,"Sandusky, OH"
 4909,29.17751,-82.15103,town,"Ocala, FL"
 4910,38.97597,-110.12653,exit,I-70 exit 164
 4918,36.00272,-83.78019,exit,I-40 exit 398
@@ -822,7 +822,7 @@ station_id,latitude,longitude,precision,matched
 6307,38.78132,-90.60497,town,"Saint Peters, MO"
 6308,38.20846,-85.35278,exit,I-64 exit 28
 6309,34.39505,-92.83059,exit,I-30 exit 98A
-6310,27.47294,-81.44684,town,"Sebring, FL"
+6310,27.49559,-81.44091,town,"Sebring, FL"
 6315,39.93810,-91.52377,town,"Taylor, MO"
 6318,34.73600,-97.26008,exit,I-35 exit 72
 6326,36.93799,-97.34696,exit,I-35 exit 231
@@ -910,7 +910,7 @@ station_id,latitude,longitude,precision,matched
 6915,43.06007,-70.80142,exit,I-95 exit 3
 6927,32.48557,-85.63960,exit,I-85 exit 42
 6944,45.92110,-119.32286,exit,I-82 exit 1
-6948,40.27589,-76.88502,town,"Harrisburg, PA"
+6948,40.27370,-76.88442,town,"Harrisburg, PA"
 6951,45.64050,-118.68768,exit,I-84 exit 216
 6954,41.08871,-74.14376,town,"Mahwah, NJ"
 6960,41.26021,-110.97451,exit,I-80 exit 3
@@ -1270,7 +1270,7 @@ station_id,latitude,longitude,precision,matched
 52040,45.98341,-122.82814,exit,I-5 exit 27
 52048,30.55711,-88.20565,exit,I-10 exit 13
 52052,33.21898,-92.66407,town,"El Dorado, AR"
-52065,28.78429,-82.12307,town,"Lake Panasoffkee, FL"
+52065,28.75582,-82.09481,town,"Lake Panasoffkee, FL"
 52067,33.79032,-84.49033,exit,I-285 exit 12
 52070,30.83907,-82.00734,town,"Folkston, GA"
 52081,40.46527,-86.12735,town,"Kokomo, IN"
@@ -1704,7 +1704,7 @@ station_id,latitude,longitude,precision,matched
 61605,34.17873,-79.39572,town,"Marion, SC"
 61616,34.50554,-80.99729,exit,I-77 exit 48
 61621,43.69165,-98.01779,exit,I-90 exit 332
-61625,44.90919,-97.15569,town,"Watertown, SD"
+61625,44.89941,-97.11507,town,"Watertown, SD"
 61633,35.98085,-85.01047,exit,I-40 exit 320
 61642,39.36596,-94.37319,exit,I-35 exit 26
 61646,35.35019,-89.51591,exit,I-40 exit 35
@@ -1760,7 +1760,7 @@ station_id,latitude,longitude,precision,matched
 62768,42.80638,-102.20400,town,"Gordon, NE"
 62774,43.19425,-71.15090,town,"Northwood, NH"
 62790,40.84702,-73.99706,town,"Palisades Park, NJ"
-62800,40.48853,-74.27913,town,"South Amboy, NJ"
+62800,40.47788,-74.29070,town,"South Amboy, NJ"
 62817,35.29467,-84.81289,exit,I-75 exit 33
 62824,39.61506,-119.21293,exit,I-80 exit 48
 62841,42.59376,-76.09750,town,"Mc Graw, NY"
@@ -1822,7 +1822,7 @@ station_id,latitude,longitude,precision,matched
 63568,38.41639,-96.22491,exit,I-35 exit 127
 63569,41.49751,-95.34496,exit,I-80 exit 40
 63570,40.99771,-81.99230,exit,I-71 exit 204
-63571,30.06016,-89.93883,exit,I-10 exit 246
+63571,30.01448,-89.93956,exit,I-510 exit 2C
 63572,34.49981,-114.31094,town,"Lake Havasu City, AZ"
 63574,44.02935,-116.95102,exit,I-84 exit 376A
 63575,35.42256,-96.29577,exit,I-40 exit 221
@@ -1892,7 +1892,7 @@ station_id,latitude,longitude,precision,matched
 63691,30.38076,-83.30274,exit,I-10 exit 262
 63694,33.49026,-89.72929,town,"Winona, MS"
 63695,33.71750,-85.02074,exit,I-20 exit 19
-63697,37.11704,-76.50669,exit,unconfirmed highway exit 255B
+63697,37.11484,-76.49278,exit,I-64 exit 255B
 63699,41.80734,-90.54518,exit,US-30 exit 313
 63700,42.49945,-83.54341,exit,I-96 exit 159
 63701,40.68393,-112.27357,exit,I-80 exit 99
@@ -1961,7 +1961,7 @@ station_id,latitude,longitude,precision,matched
 63795,36.44604,-103.14887,town,"Clayton, NM"
 63796,36.07883,-79.22989,exit,I-40 exit 157
 63798,36.77262,-81.77796,exit,I-81 exit 29
-63799,35.29211,-95.58643,town,"Eufaula, OK"
+63799,35.28722,-95.58250,town,"Eufaula, OK"
 63800,41.23415,-73.03109,exit,I-95 exit 40
 63801,39.15678,-94.49793,exit,I-435 exit 55
 63802,35.21511,-111.58625,exit,I-40 exit 201N
@@ -1998,7 +1998,7 @@ station_id,latitude,longitude,precision,matched
 63931,34.42162,-79.40989,exit,I-95 exit 190
 63937,40.69311,-95.78599,exit,I-29 exit 10
 63938,41.01413,-95.22437,town,"Red Oak, IA"
-63942,30.05288,-89.93450,town,"New Orleans, LA"
+63942,29.95465,-90.07507,town,"New Orleans, LA"
 63946,41.51302,-88.04661,exit,I-80 exit 134
 63955,39.74041,-89.91722,exit,I-72 exit 82
 63957,39.16370,-86.52426,town,"Bloomington, IN"
@@ -2031,7 +2031,7 @@ station_id,latitude,longitude,precision,matched
 64040,30.24901,-93.01728,exit,I-10 exit 43
 64042,30.09005,-90.44747,exit,I-10 exit 209
 64043,32.11716,-93.60588,exit,I-49 exit 177
-64044,30.05288,-89.93450,town,"New Orleans, LA"
+64044,29.95465,-90.07507,town,"New Orleans, LA"
 64045,30.44383,-91.20741,town,"Port Allen, LA"
 64047,30.44383,-91.20741,town,"Port Allen, LA"
 64048,30.44645,-91.23834,exit,I-10 exit 151
@@ -2060,7 +2060,7 @@ station_id,latitude,longitude,precision,matched
 64120,46.47690,-89.93343,town,"Wakefield, MI"
 64122,35.15881,-103.69699,exit,I-40 exit 333
 64124,45.49637,-94.16208,exit,I-94 exit 171
-64126,47.24139,-93.66290,town,"Cohasset, MN"
+64126,47.26356,-93.62022,town,"Cohasset, MN"
 64132,34.94835,-88.51362,town,"Corinth, MS"
 64139,30.93121,-88.59590,town,"Lucedale, MS"
 64153,35.97793,-78.89811,town,"Durham, NC"
@@ -2255,12 +2255,12 @@ station_id,latitude,longitude,precision,matched
 64777,26.52679,-80.08064,town,"Boynton Beach, FL"
 64778,29.96225,-82.92428,town,"Branford, FL"
 64779,28.51658,-82.40466,town,"Brooksville, FL"
-64789,25.77516,-80.20861,town,"Miami, FL"
+64789,25.77427,-80.19366,town,"Miami, FL"
 64793,30.05023,-81.90108,town,"Middleburg, FL"
 64795,28.50964,-81.41588,exit,I-4 exit 79
 64798,26.74511,-80.12704,town,"West Palm Beach, FL"
 64803,27.96462,-82.41256,exit,I-4 exit 3
-64804,27.96788,-82.47459,town,"Tampa, FL"
+64804,27.94752,-82.45843,town,"Tampa, FL"
 64811,32.07422,-84.22260,town,"Americus, GA"
 64815,32.31848,-84.51756,town,"Buena Vista, GA"
 64819,33.66568,-84.34539,exit,I-285 exit 53
@@ -2278,7 +2278,7 @@ station_id,latitude,longitude,precision,matched
 64859,41.64938,-93.60919,exit,I-35 exit 136
 64860,42.49890,-90.70726,town,"Dubuque, IA"
 64862,43.12819,-92.73994,town,"Floyd, IA"
-64863,40.62146,-91.34626,town,"Fort Madison, IA"
+64863,40.62976,-91.31515,town,"Fort Madison, IA"
 64868,41.00790,-91.16370,town,"Mediapolis, IA"
 64871,41.41936,-91.06729,town,"Muscatine, IA"
 64873,42.02206,-96.12840,exit,I-29 exit 112
@@ -2390,7 +2390,7 @@ station_id,latitude,longitude,precision,matched
 65234,35.80745,-77.37592,town,"Bethel, NC"
 65241,35.37823,-77.97187,town,"Goldsboro, NC"
 65246,34.62423,-79.04809,exit,I-95 exit 17
-65250,34.72794,-76.73700,town,"Morehead City, NC"
+65250,34.72294,-76.72604,town,"Morehead City, NC"
 65251,35.09271,-77.07177,town,"New Bern, NC"
 65252,35.96252,-77.30509,town,"Oak City, NC"
 65267,35.73150,-77.93072,town,"Wilson, NC"
@@ -2605,7 +2605,7 @@ station_id,latitude,longitude,precision,matched
 66061,41.03391,-77.50992,exit,I-80 exit 173
 66062,43.59723,-96.77097,exit,I-29 exit 83
 66065,36.97315,-84.11142,exit,I-75 exit 29
-66068,46.47617,-84.37054,town,"Sault Sainte Marie, MI"
+66068,46.49530,-84.34532,town,"Sault Sainte Marie, MI"
 66069,42.32926,-71.25367,town,"Newton Lower Falls, MA"
 66070,40.69197,-75.17901,town,"Phillipsburg, NJ"
 66072,30.50536,-99.77077,exit,I-10 exit 456
@@ -2638,15 +2638,15 @@ station_id,latitude,longitude,precision,matched
 66126,32.44667,-93.97677,exit,I-20 exit 3
 66131,40.52330,-74.34768,exit,I-95 exit 10
 66133,28.15719,-81.80588,exit,I-4 exit 44
-66134,30.50420,-87.26286,exit,I-10 exit 10
+66134,30.50229,-87.26553,exit,I-10 exit 10
 66135,30.53247,-87.33118,exit,I-10 exit 5
 66136,35.06665,-94.61027,town,"Poteau, OK"
 66137,30.25146,-89.76224,exit,I-10 exit 263
 66138,33.21087,-84.06349,exit,I-75 exit 201
 66139,38.96276,-78.43996,exit,I-81 exit 291
-66141,25.77516,-80.20861,town,"Miami, FL"
-66142,27.96788,-82.47459,town,"Tampa, FL"
-66149,27.96788,-82.47459,town,"Tampa, FL"
+66141,25.77427,-80.19366,town,"Miami, FL"
+66142,27.94752,-82.45843,town,"Tampa, FL"
+66149,27.94752,-82.45843,town,"Tampa, FL"
 66152,39.55469,-86.04418,exit,I-65 exit 95
 66155,30.44213,-97.66808,exit,I-35 exit 248
 66156,30.66602,-96.38105,town,"Bryan, TX"
@@ -2676,7 +2676,7 @@ station_id,latitude,longitude,precision,matched
 66236,40.82190,-98.00266,exit,I-80 exit 332
 66237,35.10478,-106.64681,town,"Albuquerque, NM"
 66238,42.90767,-74.56613,exit,I-90 exit 29
-66239,26.68838,-80.73553,town,"South Bay, FL"
+66239,26.66396,-80.71617,town,"South Bay, FL"
 66241,41.11304,-98.00034,town,"Central City, NE"
 66242,40.43944,-99.37704,town,"Holdrege, NE"
 66243,45.18232,-67.44168,town,"Baileyville, ME"
@@ -2709,7 +2709,7 @@ station_id,latitude,longitude,precision,matched
 66299,42.19398,-71.76007,town,"Millbury, MA"
 66300,35.39472,-89.40814,exit,I-40 exit 42
 66301,44.21234,-88.42736,town,"Menasha, WI"
-66303,44.91335,-89.62148,town,"Schofield, WI"
+66303,44.90969,-89.60457,town,"Schofield, WI"
 66307,30.72657,-90.50898,town,"Amite, LA"
 66310,40.16686,-79.73680,exit,I-70 exit 49
 66313,36.75637,-89.53778,exit,I-55 exit 58
@@ -2725,10 +2725,10 @@ station_id,latitude,longitude,precision,matched
 66328,32.49643,-82.97489,exit,I-16 exit 49
 66329,35.10875,-81.60635,exit,I-85 exit 96
 66332,32.42307,-96.65877,exit,I-45 exit 258
-66334,37.07252,-88.11540,exit,I-24 exit 40
+66334,37.07548,-88.12823,exit,I-24 exit 40
 66337,44.35075,-106.68592,exit,I-25 exit 299
 66338,33.17193,-94.99286,exit,I-30 exit 160
-66339,25.77516,-80.20861,town,"Miami, FL"
+66339,25.77427,-80.19366,town,"Miami, FL"
 66341,34.06757,-99.03309,town,"Harrold, TX"
 66342,32.09263,-83.76329,exit,I-75 exit 109
 66346,40.05022,-86.81622,exit,I-74 exit 39
@@ -2922,7 +2922,7 @@ station_id,latitude,longitude,precision,matched
 66799,30.44914,-82.93350,exit,I-75 exit 451
 66800,29.45978,-98.52426,town,"San Antonio, TX"
 66801,30.51985,-83.06138,exit,I-75 exit 460
-66802,27.47294,-81.44684,town,"Sebring, FL"
+66802,27.49559,-81.44091,town,"Sebring, FL"
 66803,26.16344,-98.19389,town,"Pharr, TX"
 66804,41.60789,-109.22879,exit,I-80 exit 104
 66805,34.91352,-85.12064,town,"Ringgold, GA"
@@ -3039,7 +3039,7 @@ station_id,latitude,longitude,precision,matched
 67053,27.69028,-99.45981,exit,I-35 exit 13
 67054,40.76586,-111.93487,exit,I-80 exit 118
 67055,42.64824,-112.18939,town,"Mccammon, ID"
-67056,47.66316,-96.01668,town,"Erskine, MN"
+67056,47.66746,-96.01004,town,"Erskine, MN"
 67057,42.49276,-73.68287,exit,I-90 exit 12
 67058,39.91011,-88.89386,exit,I-72 exit 144
 67060,46.95826,-122.93603,exit,I-5 exit 99
@@ -3176,7 +3176,7 @@ station_id,latitude,longitude,precision,matched
 67305,32.44795,-93.98478,exit,I-20 exit 3
 67306,37.81766,-85.45534,town,"Bardstown, KY"
 67307,43.03176,-83.35468,exit,I-69 exit 153
-67308,30.05288,-89.93450,town,"New Orleans, LA"
+67308,29.95465,-90.07507,town,"New Orleans, LA"
 67311,46.77446,-92.13414,town,"Duluth, MN"
 67312,37.23733,-89.56674,exit,I-55 exit 91
 67313,31.18874,-94.78074,town,"Diboll, TX"
@@ -3219,7 +3219,7 @@ station_id,latitude,longitude,precision,matched
 67380,40.73883,-114.03963,exit,I-80 exit 1
 67381,33.25181,-80.81601,town,"Branchville, SC"
 67382,43.84130,-103.18948,town,"Hermosa, SD"
-67383,41.45589,-82.71444,town,"Sandusky, OH"
+67383,41.44894,-82.70796,town,"Sandusky, OH"
 67391,40.81651,-96.77816,exit,I-80 exit 395
 67393,33.43090,-112.59879,exit,I-10 exit 114
 67394,31.21101,-82.35766,town,"Waycross, GA"
@@ -3319,7 +3319,7 @@ station_id,latitude,longitude,precision,matched
 67699,32.56393,-92.91302,exit,I-20 exit 69
 67701,46.87386,-97.21559,exit,I-94 exit 331
 67702,28.20831,-82.44584,town,"Land O Lakes, FL"
-67703,27.97942,-82.77126,town,"Clearwater, FL"
+67703,27.96585,-82.80010,town,"Clearwater, FL"
 67705,40.45039,-74.47942,town,"North Brunswick, NJ"
 67706,40.66637,-74.19350,town,"Elizabeth, NJ"
 67707,40.62438,-74.21586,exit,I-95 exit 13
@@ -3441,7 +3441,7 @@ station_id,latitude,longitude,precision,matched
 67923,42.10097,-89.02265,exit,I-39 exit 111
 67924,43.64339,-95.93823,exit,I-90 exit 26
 67925,30.44044,-91.13317,town,"Baton Rouge, LA"
-67927,44.90919,-97.15569,town,"Watertown, SD"
+67927,44.89941,-97.11507,town,"Watertown, SD"
 67929,28.01568,-82.11677,town,"Plant City, FL"
 67930,30.23961,-85.53014,town,"Panama City, FL"
 67931,31.54497,-82.47363,town,"Alma, GA"
@@ -3472,14 +3472,14 @@ station_id,latitude,longitude,precision,matched
 68012,38.80743,-75.58994,town,"Greenwood, DE"
 68016,33.46272,-112.16200,exit,I-10 exit 139
 68017,34.59217,-112.44665,town,"Prescott, AZ"
-68019,25.77516,-80.20861,town,"Miami, FL"
+68019,25.77427,-80.19366,town,"Miami, FL"
 68020,30.25899,-82.12308,exit,I-10 exit 335
 68026,41.11392,-87.83537,exit,I-57 exit 312
 68029,34.91352,-85.12064,town,"Ringgold, GA"
 68030,33.44798,-81.93518,exit,I-520 exit 16
 68031,41.72078,-88.36191,town,"Montgomery, IL"
 68033,33.40281,-81.99890,exit,I-520 exit 9
-68036,42.83113,-70.84708,town,"Salisbury, MA"
+68036,42.84176,-70.86061,town,"Salisbury, MA"
 68040,41.69521,-85.95543,town,"Elkhart, IN"
 68043,39.33914,-76.42876,town,"Middle River, MD"
 68048,42.82240,-95.80684,town,"Marcus, IA"
@@ -3829,7 +3829,7 @@ station_id,latitude,longitude,precision,matched
 68985,40.46973,-93.97622,exit,I-35 exit 106
 68987,28.43638,-99.23671,town,"Cotulla, TX"
 68988,30.75069,-98.23833,town,"Burnet, TX"
-68989,36.92301,-76.24464,town,"Norfolk, VA"
+68989,36.84681,-76.28522,town,"Norfolk, VA"
 68990,35.03298,-85.58904,exit,I-24 exit 158
 68991,47.11391,-118.37124,exit,I-90 exit 221
 68992,39.19418,-96.06420,town,"Saint Marys, KS"
@@ -3999,7 +3999,7 @@ station_id,latitude,longitude,precision,matched
 69297,45.18193,-89.64676,exit,US-51 exit 208
 69299,36.14244,-81.17697,town,"Wilkesboro, NC"
 69300,35.14487,-76.84468,town,"Grantsboro, NC"
-69301,35.54296,-76.62311,town,"Belhaven, NC"
+69301,35.54017,-76.62299,town,"Belhaven, NC"
 69305,38.23426,-88.00257,exit,I-64 exit 130
 69306,30.51588,-83.05500,exit,I-75 exit 460
 69307,38.89233,-89.83628,exit,I-55 exit 30
@@ -4143,7 +4143,7 @@ station_id,latitude,longitude,precision,matched
 69566,41.51109,-88.08634,exit,I-80 exit 132B
 69567,46.43990,-92.74320,exit,I-35 exit 214
 69568,42.77468,-88.93999,town,"Milton, WI"
-69570,46.80758,-95.84661,town,"Detroit Lakes, MN"
+69570,46.81718,-95.84533,town,"Detroit Lakes, MN"
 69572,39.66105,-77.74193,exit,I-81 exit 7B
 69573,39.57740,-77.88115,exit,I-81 exit 23
 69574,44.90489,-91.86091,exit,I-94 exit 45
@@ -4236,7 +4236,7 @@ station_id,latitude,longitude,precision,matched
 69713,31.60145,-96.15559,exit,I-45 exit 189
 69715,40.02171,-98.06186,town,"Superior, NE"
 69719,40.59234,-78.31589,exit,I-99 exit 41
-69720,26.68838,-80.73553,town,"South Bay, FL"
+69720,26.66396,-80.71617,town,"South Bay, FL"
 69721,39.78533,-93.07797,town,"Brookfield, MO"
 69723,42.11661,-88.50517,town,"Hampshire, IL"
 69727,39.91035,-93.96401,town,"Gallatin, MO"
@@ -4347,7 +4347,7 @@ station_id,latitude,longitude,precision,matched
 69904,37.64462,-98.43113,town,"Cunningham, KS"
 69905,44.38987,-88.16070,exit,I-41 exit 157
 69906,37.66966,-95.46416,town,"Chanute, KS"
-69907,27.75425,-97.17338,town,"Corpus Christi, TX"
+69907,27.80058,-97.39638,town,"Corpus Christi, TX"
 69908,40.92158,-90.29075,exit,I-74 exit 51
 69912,33.46198,-112.14497,exit,I-10 exit 140
 69913,36.76326,-90.41395,town,"Poplar Bluff, MO"
@@ -4553,7 +4553,7 @@ station_id,latitude,longitude,precision,matched
 70222,40.61723,-87.31793,town,"Fowler, IN"
 70223,42.97802,-83.72690,exit,I-75 exit 116
 70224,39.11693,-108.35467,exit,I-70 exit 42
-70225,40.01114,-75.01413,town,"Riverton, NJ"
+70225,40.00845,-74.99684,town,"Riverton, NJ"
 70227,30.00134,-82.60081,exit,I-75 exit 414
 70229,35.97363,-114.91458,exit,I-11 exit 15A
 70232,39.40284,-78.02636,exit,I-81 exit 8
@@ -4566,7 +4566,7 @@ station_id,latitude,longitude,precision,matched
 70242,31.63146,-97.09557,exit,I-35 exit 342A
 70243,36.97683,-86.43366,town,"Bowling Green, KY"
 70245,33.96277,-98.68087,town,"Iowa Park, TX"
-70246,25.77516,-80.20861,town,"Miami, FL"
+70246,25.77427,-80.19366,town,"Miami, FL"
 70247,32.67177,-96.96418,exit,I-20 exit 458
 70249,36.74925,-86.20763,town,"Scottsville, KY"
 70251,31.30730,-89.31743,town,"Hattiesburg, MS"
@@ -4804,7 +4804,7 @@ station_id,latitude,longitude,precision,matched
 70586,40.96440,-117.72464,town,"Winnemucca, NV"
 70587,39.15693,-111.81352,town,"Gunnison, UT"
 70588,40.16686,-79.73680,exit,I-70 exit 49
-70590,29.89597,-81.31163,town,"Saint Augustine, FL"
+70590,29.89469,-81.31452,town,"Saint Augustine, FL"
 70591,40.75517,-81.40461,exit,I-77 exit 101
 70592,34.13973,-80.75449,exit,I-20 exit 87
 70593,34.49981,-84.93319,town,"Calhoun, GA"
@@ -5096,7 +5096,7 @@ station_id,latitude,longitude,precision,matched
 70988,37.00755,-76.39975,exit,I-664 exit 3
 70989,36.83808,-76.05637,exit,I-264 exit 19B
 70990,37.01829,-76.38401,exit,I-664 exit 2
-70991,37.11704,-76.50669,exit,unconfirmed highway exit 255
+70991,37.11484,-76.49278,exit,I-64 exit 255
 70992,37.53000,-77.32062,exit,I-64 exit 197B
 70993,37.72396,-77.44982,exit,I-95 exit 89
 70994,37.52374,-77.42805,exit,I-95 exit 73
@@ -5115,7 +5115,7 @@ station_id,latitude,longitude,precision,matched
 71010,38.22357,-85.54881,exit,I-64 exit 17
 71011,41.39051,-73.51726,exit,unconfirmed highway exit 2
 71012,41.07459,-73.46757,exit,I-95 exit 12
-71013,41.95834,-70.66380,town,"Plymouth, MA"
+71013,41.95844,-70.66726,town,"Plymouth, MA"
 71014,39.20096,-76.76068,exit,I-95 exit 43
 71018,42.16311,-92.02621,town,"Vinton, IA"
 71019,44.45564,-93.17031,town,"Northfield, MN"
@@ -5322,7 +5322,7 @@ station_id,latitude,longitude,precision,matched
 71282,30.11518,-97.32656,town,"Bastrop, TX"
 71283,32.28273,-81.04070,town,"Hardeeville, SC"
 71284,34.74935,-89.45738,exit,I-22 exit 30
-71285,47.61933,-122.35154,town,"Seattle, WA"
+71285,47.60621,-122.33207,town,"Seattle, WA"
 71286,26.52405,-81.79493,exit,I-75 exit 128
 71287,29.97268,-90.32160,exit,unconfirmed highway exit 2A
 71288,39.87438,-82.92697,exit,I-270 exit 49
@@ -5347,7 +5347,7 @@ station_id,latitude,longitude,precision,matched
 71315,43.41749,-88.18169,town,"West Bend, WI"
 71316,44.66329,-90.17174,town,"Marshfield, WI"
 71318,42.00502,-87.99205,town,"Elk Grove Village, IL"
-71319,28.67071,-80.87169,exit,I-95 exit 223
+71319,28.66108,-80.86751,exit,I-95 exit 223
 71320,38.76238,-94.95872,exit,I-35 exit 205
 71321,43.11480,-94.67958,town,"Emmetsburg, IA"
 71322,45.23335,-88.00695,town,"Crivitz, WI"
@@ -5550,7 +5550,7 @@ station_id,latitude,longitude,precision,matched
 71570,36.09479,-89.86210,town,"Steele, MO"
 71571,28.51658,-82.40466,town,"Brooksville, FL"
 71572,37.12355,-77.22486,town,"Disputanta, VA"
-71573,27.96788,-82.47459,town,"Tampa, FL"
+71573,27.94752,-82.45843,town,"Tampa, FL"
 71574,32.53380,-82.92963,town,"Dublin, GA"
 71575,32.85767,-96.96948,town,"Irving, TX"
 71576,32.85767,-96.96948,town,"Irving, TX"
@@ -5661,7 +5661,7 @@ station_id,latitude,longitude,precision,matched
 71710,41.83791,-94.09325,town,"Perry, IA"
 71712,38.99180,-110.18117,exit,I-70 exit 160
 71713,35.80425,-90.62858,exit,I-555 exit 39
-71714,25.77516,-80.20861,town,"Miami, FL"
+71714,25.77427,-80.19366,town,"Miami, FL"
 71715,31.44108,-100.45050,town,"San Angelo, TX"
 71716,32.40053,-104.23826,town,"Carlsbad, NM"
 71717,42.59900,-88.71427,town,"Darien, WI"
@@ -5767,13 +5767,13 @@ station_id,latitude,longitude,precision,matched
 71878,39.72526,-82.60627,town,"Lancaster, OH"
 71879,41.50957,-87.97056,town,"New Lenox, IL"
 71883,30.54162,-97.54425,town,"Hutto, TX"
-71886,31.13615,-81.46694,town,"Brunswick, GA"
+71886,31.14995,-81.49149,town,"Brunswick, GA"
 71887,40.96169,-96.44304,town,"Greenwood, NE"
 71888,43.17286,-111.02088,town,"Alpine, WY"
 71889,34.24384,-111.31896,town,"Payson, AZ"
 71890,35.18887,-111.62599,exit,I-40 exit 198
 71892,27.48980,-82.57680,town,"Bradenton, FL"
-71893,25.77516,-80.20861,town,"Miami, FL"
+71893,25.77427,-80.19366,town,"Miami, FL"
 71894,31.61236,-94.65205,town,"Nacogdoches, TX"
 71897,31.03623,-104.83669,exit,I-10 exit 140B
 71898,40.53879,-88.99588,exit,I-55 exit 165
@@ -5785,7 +5785,7 @@ station_id,latitude,longitude,precision,matched
 71909,33.43961,-84.14890,town,"Mcdonough, GA"
 71910,44.32091,-93.29947,exit,I-35 exit 59
 71911,39.22166,-111.02268,town,"Castle Dale, UT"
-71912,33.02927,-96.52714,town,"Wylie, TX"
+71912,33.01512,-96.53888,town,"Wylie, TX"
 71913,39.41471,-86.43170,town,"Martinsville, IN"
 71914,36.84117,-87.46570,exit,I-169 exit 8
 71916,33.20116,-79.99154,town,"Moncks Corner, SC"
@@ -5837,7 +5837,7 @@ station_id,latitude,longitude,precision,matched
 71979,31.88046,-102.34531,town,"Odessa, TX"
 71980,31.44108,-100.45050,town,"San Angelo, TX"
 71981,35.59249,-77.37274,town,"Greenville, NC"
-71982,40.75082,-112.19122,town,"Magna, UT"
+71982,40.70911,-112.10161,town,"Magna, UT"
 71983,41.11292,-102.95548,exit,I-80 exit 59
 71984,42.67160,-88.53626,town,"Elkhorn, WI"
 71985,42.47759,-95.78316,town,"Correctionville, IA"
@@ -5902,7 +5902,7 @@ station_id,latitude,longitude,precision,matched
 72083,31.30730,-89.31743,town,"Hattiesburg, MS"
 72084,41.78332,-76.79222,town,"Troy, PA"
 72086,31.11242,-86.04673,town,"SAMSON, AL"
-72087,40.71142,-74.06476,town,"Jersey City, NJ"
+72087,40.72816,-74.07764,town,"Jersey City, NJ"
 72089,37.10344,-85.30754,town,"Columbia, KY"
 72090,35.53597,-97.94547,town,"El Reno, OK"
 72091,35.92345,-76.24063,town,"Columbia, NC"
@@ -6056,7 +6056,7 @@ station_id,latitude,longitude,precision,matched
 72324,39.35102,-85.50119,town,"Greensburg, IN"
 72325,39.35974,-94.75632,town,"Platte City, MO"
 72326,38.95470,-85.84333,exit,I-65 exit 50
-72328,25.77516,-80.20861,town,"Miami, FL"
+72328,25.77427,-80.19366,town,"Miami, FL"
 72329,41.40519,-99.64076,town,"Broken Bow, NE"
 72330,41.37924,-82.09962,town,"Elyria, OH"
 72331,34.60269,-96.42079,town,"Tupelo, OK"
@@ -6105,7 +6105,7 @@ station_id,latitude,longitude,precision,matched
 72410,42.27275,-88.96467,exit,I-90 exit 15
 72412,42.23518,-88.97511,town,"Cherry Valley, IL"
 72413,27.92031,-81.59956,town,"Lake Wales, FL"
-72418,25.77516,-80.20861,town,"Miami, FL"
+72418,25.77427,-80.19366,town,"Miami, FL"
 72419,39.77441,-104.85208,exit,I-70 exit 281
 72420,37.07701,-113.57653,town,"Saint George, UT"
 72424,40.58379,-74.22746,town,"Carteret, NJ"
@@ -6181,7 +6181,7 @@ station_id,latitude,longitude,precision,matched
 72529,39.41811,-92.43654,town,"Moberly, MO"
 72530,38.63031,-92.56708,town,"California, MO"
 72531,36.96744,-93.71860,town,"Aurora, MO"
-72533,40.71142,-74.06476,town,"Jersey City, NJ"
+72533,40.72816,-74.07764,town,"Jersey City, NJ"
 72534,40.13650,-95.23374,town,"Mound City, MO"
 72535,40.72838,-92.87139,town,"Centerville, IA"
 72536,40.20324,-93.12400,town,"Milan, MO"
@@ -6264,7 +6264,7 @@ station_id,latitude,longitude,precision,matched
 72635,42.39176,-71.70368,town,"Boylston, MA"
 72637,36.00272,-83.78019,exit,I-40 exit 398
 72639,34.08708,-96.77466,town,"Madill, OK"
-72640,46.55070,-87.39583,town,"Marquette, MI"
+72640,46.54354,-87.39542,town,"Marquette, MI"
 72642,38.08216,-117.22459,town,"Tonopah, NV"
 72643,35.46708,-97.51366,town,"Oklahoma City, OK"
 72644,40.48481,-104.99198,exit,I-25 exit 262
@@ -6481,7 +6481,7 @@ station_id,latitude,longitude,precision,matched
 72927,40.81906,-81.93156,town,"Wooster, OH"
 72930,43.93825,-90.81270,town,"Sparta, WI"
 72933,33.71295,-84.10620,town,"Lithonia, GA"
-72934,27.75425,-97.17338,town,"Corpus Christi, TX"
+72934,27.80058,-97.39638,town,"Corpus Christi, TX"
 72935,29.24165,-81.45664,town,"Pierson, FL"
 72936,28.68949,-82.11401,town,"Bushnell, FL"
 72937,35.01348,-78.70013,town,"Stedman, NC"
@@ -6542,7 +6542,7 @@ station_id,latitude,longitude,precision,matched
 73009,31.52990,-94.11089,town,"San Augustine, TX"
 73012,29.45978,-98.52426,town,"San Antonio, TX"
 73013,35.05305,-90.69466,exit,I-40 exit 247
-73014,28.60420,-81.90565,town,"Mascotte, FL"
+73014,28.57833,-81.88675,town,"Mascotte, FL"
 73015,39.61800,-75.07298,town,"Franklinville, NJ"
 73016,32.43941,-81.77511,town,"Statesboro, GA"
 73017,40.37182,-96.18871,town,"Tecumseh, NE"
@@ -6578,7 +6578,7 @@ station_id,latitude,longitude,precision,matched
 73058,43.22600,-75.48952,town,"Rome, NY"
 73059,40.79538,-81.38976,exit,I-77 exit 105
 73061,31.76910,-106.26775,exit,SR-375 exit 39
-73062,27.75425,-97.17338,town,"Corpus Christi, TX"
+73062,27.80058,-97.39638,town,"Corpus Christi, TX"
 73063,45.25242,-93.33740,town,"Andover, MN"
 73064,35.77526,-80.30967,exit,I-85 exit 88
 73065,34.13692,-84.73694,exit,I-75 exit 285
