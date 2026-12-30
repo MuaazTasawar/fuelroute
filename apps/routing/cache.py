@@ -4,7 +4,7 @@ import logging
 import zlib
 from typing import Any
 
-from django.core.cache import cache
+from apps.common import store
 
 from .base import Point, Route
 
@@ -23,26 +23,22 @@ def key_for(start: Point, finish: Point) -> str:
 
 def get(key: str) -> tuple[bool, Route | None]:
     """Whether the answer is known, and the route if there is one."""
+    value: Any = store.get(key)
+    if value is None:
+        return False, None
+    if value == _NO_ROUTE:
+        return True, None
     try:
-        value: Any = cache.get(key)
-        if value is None:
-            return False, None
-        if value == _NO_ROUTE:
-            return True, None
         miles, seconds, polyline, provider = value
         return True, Route(miles, seconds, zlib.decompress(polyline).decode("ascii"), provider)
-    except Exception:
-        logger.warning("The route cache is unavailable", exc_info=True)
+    except (TypeError, ValueError, zlib.error):
+        logger.warning("Ignored an unreadable cached route", exc_info=True)
         return False, None
 
 
 def put(key: str, route: Route | None) -> None:
-    try:
-        if route is None:
-            cache.set(key, _NO_ROUTE, NO_ROUTE_SECONDS)
-        else:
-            packed = zlib.compress(route.polyline.encode("ascii"), level=1)
-            value = (route.distance_miles, route.duration_seconds, packed, route.provider)
-            cache.set(key, value, ROUTE_SECONDS)
-    except Exception:
-        logger.warning("The route cache is unavailable", exc_info=True)
+    if route is None:
+        store.put(key, _NO_ROUTE, NO_ROUTE_SECONDS)
+    else:
+        packed = zlib.compress(route.polyline.encode("ascii"), level=1)
+        store.put(key, (route.distance_miles, route.duration_seconds, packed, route.provider), ROUTE_SECONDS)

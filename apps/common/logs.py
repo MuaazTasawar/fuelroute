@@ -7,6 +7,13 @@ from datetime import UTC, datetime
 from . import request_id
 
 
+class NotBusyFilter(logging.Filter):
+    """Drops Django's line for a 503. It is an answer the API gives on purpose, and has its own line where it arose."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return getattr(record, "status_code", None) != 503
+
+
 class RequestIDFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         record.request_id = request_id.current()

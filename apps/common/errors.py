@@ -9,6 +9,8 @@ can be reported without the response ever showing a traceback, a host name or SQ
 import logging
 from typing import Any
 
+from django.conf import settings
+from django.core.exceptions import RequestDataTooBig
 from django.db import InterfaceError, OperationalError
 from django.http import Http404, HttpRequest, JsonResponse
 from rest_framework import exceptions, status
@@ -50,6 +52,12 @@ def exception_handler(exc: Exception, context: dict[str, Any]) -> Response:
             envelope("unavailable", "The service is temporarily unavailable. Please retry shortly."),
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
             headers={"Retry-After": RETRY_AFTER_SECONDS},
+        )
+
+    if isinstance(exc, RequestDataTooBig):
+        return Response(
+            envelope("request_too_large", f"The request body may hold {settings.DATA_UPLOAD_MAX_MEMORY_SIZE} bytes."),
+            status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
         )
 
     response = drf_exception_handler(exc, context)

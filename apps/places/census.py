@@ -5,10 +5,11 @@ import logging
 from dataclasses import dataclass
 
 import httpx
-from django.core.cache import cache
 
+from apps.common import store
 from apps.common.errors import Problem
 from apps.common.http import client
+from apps.common.limits import outside_call
 
 logger = logging.getLogger(__name__)
 
@@ -32,18 +33,12 @@ def _cache_key(text: str) -> str:
 def find_address(text: str) -> tuple[Address | None, int]:
     """The best match, or None if there is none, and the number of calls made."""
     key = _cache_key(text)
-    try:
-        if (known := cache.get(key)) is not None:
-            return (Address(*known) if known else None), 0
-    except Exception:
-        logger.warning("The cache is unavailable", exc_info=True)
-
-    found = _ask(text)
-    try:
-        value = (found.label, found.state, found.latitude, found.longitude) if found else ()
-        cache.set(key, value, CACHE_SECONDS)
-    except Exception:
-        logger.warning("The cache is unavailable", exc_info=True)
+    if (known := store.get(key)) is not None:
+        return (Address(*known) if known else None), 0
+    with outside_call():
+        found = _ask(text)
+    value = (found.label, found.state, found.latitude, found.longitude) if found else ()
+    store.put(key, value, CACHE_SECONDS)
     return found, 1
 
 

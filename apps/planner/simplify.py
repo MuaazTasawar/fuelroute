@@ -18,22 +18,30 @@ def simplify(points: Floats, tolerance_miles: float = TOLERANCE_MILES) -> Floats
         return points
     y = points[:, 0] * MILES_PER_DEGREE
     x = points[:, 1] * MILES_PER_DEGREE * np.cos(np.radians(points[:, 0].mean()))
-    kept = np.array([0, len(points) - 1])
-    while True:
-        # The stretch each point is in, by the kept points around it
-        stretch = np.repeat(np.arange(len(kept) - 1), np.diff(kept))
-        first, last = kept[stretch], kept[stretch + 1]
+    keep = np.zeros(len(points), dtype=bool)
+    keep[[0, -1]] = True
+    # The stretches still to be checked, by their first and last point
+    first, last = np.array([0]), np.array([len(points) - 1])
+    while len(first):
+        size = last - first  # the points of each stretch, without its last one
+        begins = np.concatenate(([0], np.cumsum(size)[:-1]))
+        stretch = np.repeat(np.arange(len(first)), size)
+        point = np.arange(len(stretch)) - begins[stretch] + first[stretch]
+
         dx, dy = x[last] - x[first], y[last] - y[first]
-        px, py = x[:-1] - x[first], y[:-1] - y[first]
         length_squared = dx * dx + dy * dy
         length_squared[length_squared == 0] = 1.0
-        share = np.clip((px * dx + py * dy) / length_squared, 0.0, 1.0)
-        away = np.hypot(px - share * dx, py - share * dy)
+        px, py = x[point] - x[first][stretch], y[point] - y[first][stretch]
+        share = np.clip((px * dx[stretch] + py * dy[stretch]) / length_squared[stretch], 0.0, 1.0)
+        away = (px - share * dx[stretch]) ** 2 + (py - share * dy[stretch]) ** 2
 
-        furthest = np.maximum.reduceat(away, kept[:-1])
-        split = np.flatnonzero((away == furthest[stretch]) & (away > tolerance_miles))
-        if not len(split):
-            return points[kept]
+        furthest = np.maximum.reduceat(away, begins)
+        split = np.flatnonzero((away == furthest[stretch]) & (away > tolerance_miles**2))
         # Several points of one stretch can be equally far; one is enough.
-        _, one_each = np.unique(stretch[split], return_index=True)
-        kept = np.union1d(kept, split[one_each])
+        parent, one_each = np.unique(stretch[split], return_index=True)
+        middle = point[split[one_each]]
+        keep[middle] = True
+        first, last = np.concatenate((first[parent], middle)), np.concatenate((middle, last[parent]))
+        open_ = last - first > 1
+        first, last = first[open_], last[open_]
+    return points[keep]

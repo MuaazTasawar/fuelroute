@@ -16,6 +16,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "DJ", "SIM", "PT", "RUF", "T
 "apps/*/migrations/*" = ["RUF012", "E501"]
 "tests/*" = ["S101", "S105", "S106", "S311"]
 "config/settings/*" = ["F403", "F405"]
+"scripts/load/*" = ["S311", "T201"]
 
 [tool.mypy]
 python_version = "3.13"

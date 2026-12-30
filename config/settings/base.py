@@ -108,6 +108,9 @@ VEHICLE_MILES_PER_GALLON = env.float("VEHICLE_MILES_PER_GALLON", default=10.0)
 # Dollars a stop must save to be worth making. 0 gives the lowest fuel cost, with about twice as many stops.
 FUEL_STOP_COST = env.float("FUEL_STOP_COST", default=5.0)
 
+# The admin site is a login page open to everyone, so a server has to ask for it.
+ADMIN_ENABLED = env.bool("ADMIN_ENABLED", default=False)
+
 # Pages load nothing from other sites. The map and the documentation allow what they need where they are defined.
 SECURE_CSP = {
     "default-src": [CSP.SELF],
@@ -128,7 +131,16 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
 }
 
+# Refused before the body is read. Far more than two addresses need.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024
+
+# Requests per minute from one address to the route endpoint. 0 means no limit.
+CLIENT_REQUESTS_PER_MINUTE = env.int("CLIENT_REQUESTS_PER_MINUTE", default=60)
+
 REST_FRAMEWORK = {
+    # Proxies in front of the API. With 0 the X-Forwarded-For header is ignored, because a client can write anything
+    # into it.
+    "NUM_PROXIES": env.int("PROXY_COUNT", default=0),
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     # A public API with no user accounts. The admin signs in through Django itself.
@@ -142,7 +154,10 @@ REST_FRAMEWORK = {
 LOGGING: dict[str, Any] = {
     "version": 1,
     "disable_existing_loggers": False,
-    "filters": {"request_id": {"()": "apps.common.logs.RequestIDFilter"}},
+    "filters": {
+        "request_id": {"()": "apps.common.logs.RequestIDFilter"},
+        "not_busy": {"()": "apps.common.logs.NotBusyFilter"},
+    },
     "formatters": {
         "json": {"()": "apps.common.logs.JSONFormatter"},
         "text": {"format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s"},
@@ -158,6 +173,10 @@ LOGGING: dict[str, Any] = {
     # Replaces Django's own handlers (stderr, and email to admins), so each line is written once.
     "loggers": {
         "django": {"handlers": [], "level": "INFO", "propagate": True},
+        # Repeats what the access log says about every refused request.
+        "django.request": {"level": "ERROR", "filters": ["not_busy"]},
+        # Scanners try wrong host names all day, and each one would log a traceback. The access log has the 400.
+        "django.security.DisallowedHost": {"handlers": [], "level": "CRITICAL", "propagate": False},
         # At INFO it writes every address it calls, and those contain people's street addresses.
         "httpx": {"level": "WARNING"},
     },

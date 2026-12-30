@@ -240,11 +240,12 @@ class TestTrouble:
         assert outside.requests == []
 
     @pytest.mark.usefixtures("stations")
-    def test_routing_service_down(self, client: Client, outside: Outside) -> None:
+    def test_routing_service_down(self, client: Client, outside: Outside, caplog: pytest.LogCaptureFixture) -> None:
         outside.answer(OSRM, lambda request: httpx.Response(500))
         response = post(client, {"start": CHICAGO, "finish": DENVER})
         assert (response.status_code, response.json()["error"]["code"]) == (503, "routing_unavailable")
         assert response["Retry-After"] == "20"
+        assert [record.levelname for record in caplog.records if record.name == "django.request"] == []
 
 
 class TestPostmanCollection:

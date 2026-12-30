@@ -82,6 +82,11 @@ jobs:
           curl -fsS http://localhost:8000/ | grep -q 'id="map"'
           curl -fsS -o /dev/null http://localhost:8000/static/web/map.js
           curl -fsS -o /dev/null http://localhost:8000/api/v1/docs/
+      - name: Short load test against a stand-in routing server
+        run: |
+          compose="docker compose -f docker-compose.yml -f docker-compose.load.yml"
+          $compose up -d --wait --wait-timeout 120
+          $compose run --rm load mixed --users 10 --seconds 15
       - name: Logs
         if: failure()
         run: docker compose logs

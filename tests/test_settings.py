@@ -78,8 +78,16 @@ def test_production_app_answers_requests() -> None:
         "assert secure.status_code == 404\n"
         "assert secure.json()['error']['code'] == 'not_found'\n"
         "assert 'max-age=31536000' in secure['Strict-Transport-Security']\n"
+        "assert client.get('/admin/', SERVER_NAME=host, headers=https).status_code == 404\n"
+        "from django.conf import settings\n"
+        "assert settings.REST_FRAMEWORK['NUM_PROXIES'] == 1\n"
+        "from apps.common.limits import ClientThrottle\n"
+        "from django.test import RequestFactory\n"
+        "sent = RequestFactory().get('/', headers={'X-Forwarded-For': 'made-up, 203.0.113.9'})\n"
+        "assert ClientThrottle().get_ident(sent) == '203.0.113.9'\n"
         "wrong = client.get(live, SERVER_NAME='evil.example')\n"
         "assert wrong.status_code == 400\n"
         "assert wrong.json()['error']['code'] == 'bad_request'\n"
     )
     assert result.returncode == 0, result.stderr
+    assert "DisallowedHost" not in result.stderr  # scanners would fill the log

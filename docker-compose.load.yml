@@ -1,0 +1,26 @@
+# Load tests. The API talks to a stand-in, never to the public routing server.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.load.yml up -d --build --wait
+#   docker compose -f docker-compose.yml -f docker-compose.load.yml run --rm load mixed --users 50
+services:
+  api:
+    environment:
+      ROUTING_OSRM_URL: http://fake-osrm:9000
+      ROUTING_OSRM_INTERVAL: "0"
+      ORS_API_KEY: ""
+      CLIENT_REQUESTS_PER_MINUTE: "0"
+      LOG_LEVEL: WARNING
+    depends_on:
+      fake-osrm:
+        condition: service_started
+
+  fake-osrm:
+    image: fuelroute-api:local
+    command: ["python", "/load/fake_osrm.py"]
+    volumes: ["./scripts/load:/load:ro"]
+
+  load:
+    image: fuelroute-api:local
+    profiles: [load]
+    entrypoint: ["python", "/load/load_test.py"]
+    volumes: ["./scripts/load:/load:ro"]

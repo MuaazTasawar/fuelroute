@@ -3,7 +3,6 @@
 Without Redis each process keeps its own pace. That is less strict, but the API stays up.
 """
 
-import logging
 import threading
 import time
 from collections import defaultdict
@@ -11,7 +10,7 @@ from collections import defaultdict
 import redis
 from django.conf import settings
 
-logger = logging.getLogger(__name__)
+from apps.common import store
 
 # Books the next free moment and returns how long to wait for it, or -1 if that is too long. Uses Redis's clock,
 # so servers whose clocks differ still agree.
@@ -54,12 +53,12 @@ def wait_for_turn(name: str, interval: float, max_wait: float) -> None:
     if interval <= 0:
         return
     wait = None
-    if _book is not None:
+    if _book is not None and not store.is_paused():
         try:
             millis = int(_book(keys=[f"fuelroute:turn:{name}"], args=[int(interval * 1000), int(max_wait * 1000)]))
             wait = millis / 1000 if millis >= 0 else -1
         except redis.RedisError:
-            logger.warning("Redis is unavailable; limiting calls per process", exc_info=True)
+            store.failed()  # from here on, each process keeps its own pace
     if wait is None:
         wait = _book_locally(name, interval, max_wait)
     if wait < 0:

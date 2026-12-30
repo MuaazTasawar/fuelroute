@@ -3,6 +3,8 @@
 from .base import *
 
 SECRET_KEY = "tests-only"  # noqa: S105  # nosec B105
+ADMIN_ENABLED = True
+CLIENT_REQUESTS_PER_MINUTE = 0  # every test comes from the same address
 ALLOWED_HOSTS = ["testserver"]
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 

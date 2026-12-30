@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from django.conf import settings
 
 from apps.common.errors import Problem
+from apps.common.limits import outside_call
 
 from . import cache, limiter
 from .base import NoRoute, Point, Provider, ProviderFailed, Route
@@ -92,6 +93,11 @@ def get_route(start: Point, finish: Point) -> RouteResult:
     key = cache.key_for(start, finish)
     if (known := _from_cache(key)) is not None:
         return known
+    with outside_call():
+        return _get_new(key, start, finish)
+
+
+def _get_new(key: str, start: Point, finish: Point) -> RouteResult:
     lock = _locks[hash(key) % len(_locks)]
     if not lock.acquire(timeout=MAX_WAIT_FOR_SAME_ROUTE):
         raise _unavailable()

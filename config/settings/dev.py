@@ -2,6 +2,7 @@
 
 from .base import *
 
+ADMIN_ENABLED = True
 DEBUG = env.bool("DJANGO_DEBUG", default=True)
 SECRET_KEY = "local-development-only"  # noqa: S105  # nosec B105
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]

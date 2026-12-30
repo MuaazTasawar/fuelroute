@@ -26,6 +26,8 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
+# Caddy is the one proxy. It replaces any X-Forwarded-For header that a client sends.
+REST_FRAMEWORK["NUM_PROXIES"] = env.int("PROXY_COUNT", default=1)
 # Caddy ends TLS and sets X-Forwarded-Proto, replacing whatever the client sent.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True

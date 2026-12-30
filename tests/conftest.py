@@ -7,7 +7,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
 
-from apps.common import health, http
+from apps.common import health, http, store
 from apps.routing import limiter, service
 from apps.stations import index
 
@@ -25,6 +25,7 @@ def _reset() -> None:
     health.reset()
     index.reset()
     limiter.reset()
+    store.reset()
     service.health.reset()
 
 

@@ -6,6 +6,6 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.prod")
 
 application = get_wsgi_application()
 
-from apps.places import gazetteer  # noqa: E402  (needs the settings loaded above)
+from config.warm_up import warm_up  # noqa: E402  (needs the settings loaded above)
 
-gazetteer.warm_up()
+warm_up()

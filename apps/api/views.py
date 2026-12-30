@@ -12,21 +12,29 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common import store
 from apps.common.errors import Problem
+from apps.common.limits import ClientThrottle, SafeJSONParser
 from apps.places.gazetteer import Place, resolve
 from apps.planner.plan import Plan, Stop, Vehicle, make_plan
 from apps.planner.simplify import simplify
-from apps.routing.service import RouteResult, get_route
-from apps.stations.index import get_index
+from apps.routing import cache as route_cache
+from apps.routing.base import Route
+from apps.routing.service import get_route
+from apps.stations.index import StationIndex, get_index
 
 from .serializers import ErrorSerializer, PlanSerializer, TripSerializer
 
 logger = logging.getLogger(__name__)
 
+PLAN_SECONDS = 24 * 3600
 ATTRIBUTION = "Route and map data © OpenStreetMap contributors (openstreetmap.org/copyright)"
 
 
 class RouteView(APIView):
+    parser_classes = (SafeJSONParser,)
+    throttle_classes = (ClientThrottle,)
+
     @extend_schema(
         operation_id="plan_route",
         summary="Plan a trip with the cheapest fuel stops",
@@ -36,7 +44,7 @@ class RouteView(APIView):
             "A new route needs one call to a routing service. A route asked for before needs none."
         ),
         request=TripSerializer,
-        responses={200: PlanSerializer, 400: ErrorSerializer, 503: ErrorSerializer},
+        responses={200: PlanSerializer} | dict.fromkeys((400, 413, 415, 429, 503), ErrorSerializer),
         examples=[
             OpenApiExample("Cities", {"start": "New York, NY", "finish": "Los Angeles, CA"}, request_only=True),
             OpenApiExample(
@@ -62,18 +70,31 @@ class RouteView(APIView):
             raise Problem(503, "no_stations", "Fuel prices are not loaded yet.", retry_after=30)
 
         vehicle = _vehicle(trip.validated_data.get("starting_fuel_gallons"))
-        result = get_route((start.latitude, start.longitude), (finish.latitude, finish.longitude))
-        plan = make_plan(result.route, index, vehicle)
-        body = _body(start, finish, result, plan, vehicle)
-        body["map_url"] = request.build_absolute_uri(_map_path(trip.validated_data))
+        answer, routing_calls = _plan(start, finish, vehicle, index)
         took_ms = round((time.perf_counter() - started) * 1000)
-        body["meta"]["took_ms"] = took_ms
+        body = {
+            "start": _place(start),
+            "finish": _place(finish),
+            "summary": answer["summary"],
+            "fuel_stops": answer["fuel_stops"],
+            "vehicle": answer["vehicle"],
+            "map_url": request.build_absolute_uri(_map_path(trip.validated_data)),
+            "meta": {
+                "routing_calls": routing_calls,
+                "address_calls": start.outside_calls + finish.outside_calls,
+                **answer["meta"],
+                "took_ms": took_ms,
+            },
+            "attribution": ATTRIBUTION,
+            # Last, because it is by far the longest part.
+            "geometry": answer["geometry"],
+        }
         # No places here: a street address is personal.
         logger.info(
             "Planned %.0f miles, %d stops, %d outside calls, %d ms",
-            result.route.distance_miles,
-            len(plan.stops),
-            result.calls + start.outside_calls + finish.outside_calls,
+            answer["summary"]["distance_miles"],
+            answer["summary"]["fuel_stops"],
+            routing_calls + start.outside_calls + finish.outside_calls,
             took_ms,
         )
         return Response(body)
@@ -129,13 +150,35 @@ def _stop(order: int, stop: Stop) -> dict[str, Any]:
     }
 
 
-def _body(start: Place, finish: Place, result: RouteResult, plan: Plan, vehicle: Vehicle) -> dict[str, Any]:
-    route = result.route
+def _plan(start: Place, finish: Place, vehicle: Vehicle, index: StationIndex) -> tuple[dict[str, Any], int]:
+    """The part of the answer that depends only on the arguments, and the calls to the routing service it took.
+
+    Remembered as a whole, because working it out takes a hundred times longer than looking it up. New prices change
+    the version of the index, and with it the key. Change v1 when the content changes.
+    """
+    ends = (start.latitude, start.longitude), (finish.latitude, finish.longitude)
+    settled = f"{index.version}:{vehicle.range_miles}:{vehicle.miles_per_gallon}:{vehicle.stop_cost}"
+    key = f"plan:v1:{settled}:{vehicle.start_fuel}:{route_cache.key_for(*ends)}"
+    if (known := store.get(key)) is not None:
+        if "refused" in known:
+            raise Problem(*known["refused"])
+        return known, 0
+    result = get_route(*ends)
+    try:
+        plan = make_plan(result.route, index, vehicle)
+    except Problem as problem:
+        # "No station in range" takes as long to find out as a plan does.
+        refused = problem.status_code, problem.code, problem.message, problem.details
+        store.put(key, {"refused": refused}, PLAN_SECONDS)
+        raise
+    answer = _answer(result.route, plan, vehicle)
+    store.put(key, answer, PLAN_SECONDS)
+    return answer, result.calls
+
+
+def _answer(route: Route, plan: Plan, vehicle: Vehicle) -> dict[str, Any]:
     tank = vehicle.range_miles / vehicle.miles_per_gallon
-    line = simplify(route.points)
     return {
-        "start": _place(start),
-        "finish": _place(finish),
         "summary": {
             "distance_miles": round(route.distance_miles, 1),
             "duration_hours": round(route.duration_seconds / 3600, 1),
@@ -152,15 +195,6 @@ def _body(start: Place, finish: Place, result: RouteResult, plan: Plan, vehicle:
             "tank_gallons": tank,
             "starting_fuel_gallons": round(vehicle.start_fuel * tank, 3),
         },
-        "map_url": "",
-        "meta": {
-            "routing_calls": result.calls,
-            "address_calls": start.outside_calls + finish.outside_calls,
-            "routing_service": route.provider,
-            "stations_considered": plan.stations_considered,
-            "took_ms": 0,
-        },
-        "attribution": ATTRIBUTION,
-        # Last, because it is by far the longest part.
-        "geometry": {"type": "LineString", "coordinates": line[:, ::-1].round(5).tolist()},
+        "meta": {"routing_service": route.provider, "stations_considered": plan.stations_considered},
+        "geometry": {"type": "LineString", "coordinates": simplify(route.points)[:, ::-1].round(5).tolist()},
     }

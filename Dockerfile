@@ -51,8 +51,9 @@ RUN rm -rf /opt/venv/lib/python3.13/site-packages/pip* /opt/venv/bin/pip* \
        python manage.py collectstatic --noinput
 USER 10001:10001
 EXPOSE 8000
-# Threads suit this service: a request mostly waits for the routing server. The heartbeat file goes to memory,
+# Threads suit this service: a request mostly waits for the routing server. --preload loads the towns and stations once,
+# before the first request, and the workers share that memory. The heartbeat file goes to memory,
 # because a slow disk would otherwise make gunicorn kill healthy workers.
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--worker-class", "gthread", \
-     "--workers", "2", "--threads", "8", "--timeout", "30", "--graceful-timeout", "20", \
-     "--worker-tmp-dir", "/dev/shm"]
+     "--workers", "2", "--threads", "16", "--preload", "--timeout", "30", "--graceful-timeout", "20", \
+     "--worker-tmp-dir", "/dev/shm", "--no-control-socket"]

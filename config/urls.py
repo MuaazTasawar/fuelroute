@@ -1,5 +1,6 @@
+from django.conf import settings
 from django.contrib import admin
-from django.urls import path
+from django.urls import URLPattern, URLResolver, path
 from django.utils.csp import CSP
 from django.views.decorators.csp import csp_override
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerSplitView
@@ -19,9 +20,8 @@ _docs = csp_override(
     }
 )
 
-urlpatterns = [
+urlpatterns: list[URLPattern | URLResolver] = [
     path("", map_page, name="map"),
-    path("admin/", admin.site.urls),
     path("api/v1/routes/", RouteView.as_view(), name="routes"),
     # A redirect to the address above would turn a POST into a GET and lose the body.
     path("api/v1/routes", RouteView.as_view(schema=None)),
@@ -30,6 +30,9 @@ urlpatterns = [
     path("api/v1/health/live/", health.live, name="health-live"),
     path("api/v1/health/ready/", health.ready, name="health-ready"),
 ]
+
+if settings.ADMIN_ENABLED:
+    urlpatterns.append(path("admin/", admin.site.urls))
 
 handler400 = "apps.common.errors.bad_request"
 handler403 = "apps.common.errors.permission_denied"
