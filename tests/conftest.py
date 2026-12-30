@@ -7,6 +7,7 @@ from django.core.cache import cache
 from django.db import connection
 
 from apps.common import health
+from apps.stations import index
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:
@@ -22,5 +23,7 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 def _clean_state() -> Iterator[None]:
     cache.clear()
     health.reset()
+    index.reset()
     yield
     health.reset()
+    index.reset()

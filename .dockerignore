@@ -2,6 +2,7 @@
 *
 !apps
 !config
+!data
 !tests
 !requirements
 !manage.py

@@ -6,4 +6,9 @@
 Dockerfile    text eol=lf
 Caddyfile     text eol=lf
 .env.example  text eol=lf
+data/*.csv    text eol=lf
+# Kept byte for byte as received.
+data/fuel_prices.csv -text
+data/places.csv linguist-generated
+data/station_locations.csv linguist-generated
 *.ps1         text eol=crlf

@@ -144,9 +144,7 @@ class TestErrors:
     def test_django_permission_error(self) -> None:
         from django.core.exceptions import PermissionDenied
 
-        assert (
-            errors.exception_handler(PermissionDenied("why"), {}).data["error"]["code"] == "permission_denied"
-        )
+        assert errors.exception_handler(PermissionDenied("why"), {}).data["error"]["code"] == "permission_denied"
 
     def test_unknown_address_is_json(self, client: Client) -> None:
         response = client.get("/nope/")

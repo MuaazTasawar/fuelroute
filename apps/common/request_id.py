@@ -38,9 +38,7 @@ class RequestIDMiddleware:
             # out because it can hold the places a person travels between.
             level = logging.DEBUG if request.path.startswith("/api/v1/health/") else logging.INFO
             elapsed_ms = (time.perf_counter() - started) * 1000
-            logger.log(
-                level, "%s %s %s %.1fms", request.method, request.path, response.status_code, elapsed_ms
-            )
+            logger.log(level, "%s %s %s %.1fms", request.method, request.path, response.status_code, elapsed_ms)
             return response
         finally:
             _current.reset(token)

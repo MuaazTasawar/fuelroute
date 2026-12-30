@@ -15,6 +15,9 @@ htmlcov/
 .ruff_cache/
 .hypothesis/
 
+# Map data downloaded by build_locations
+/.downloads/
+
 # Django
 *.sqlite3
 /staticfiles/

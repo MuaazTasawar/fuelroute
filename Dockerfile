@@ -28,6 +28,7 @@ COPY --from=test-deps /opt/venv /opt/venv
 COPY manage.py pyproject.toml ./
 COPY config ./config
 COPY apps ./apps
+COPY data ./data
 COPY tests ./tests
 USER 10001:10001
 CMD ["pytest", "-q", "-p", "no:cacheprovider"]
@@ -40,6 +41,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY manage.py ./
 COPY config ./config
 COPY apps ./apps
+COPY data ./data
 # pip is not needed at runtime. The settings need values to load; these exist for this command only.
 RUN rm -rf /opt/venv/lib/python3.13/site-packages/pip* /opt/venv/bin/pip* \
            /usr/local/lib/python3.13/site-packages/pip* /usr/local/bin/pip* \

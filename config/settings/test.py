@@ -10,9 +10,7 @@ DATABASES = {"default": env.db_url("DATABASE_URL", default="sqlite:///:memory:")
 
 _redis_url = env.str("REDIS_URL", default="")
 CACHES = {
-    "default": redis_cache(_redis_url)
-    if _redis_url
-    else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    "default": redis_cache(_redis_url) if _redis_url else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
 }
 # No collected files exist while testing, and WhiteNoise warns about the missing folder.
 MIDDLEWARE = [m for m in MIDDLEWARE if "whitenoise" not in m]
