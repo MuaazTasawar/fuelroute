@@ -14,9 +14,9 @@ Send a start and a finish. Fuelroute returns the route as a map, the best fuel s
 [![CI](https://github.com/MuaazTasawar/fuelroute/actions/workflows/ci.yml/badge.svg)](https://github.com/MuaazTasawar/fuelroute/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**[Live map](https://51-21-102-51.sslip.io)** · **[Live API documentation](https://51-21-102-51.sslip.io/api/v1/docs/)** · **[Postman collection](postman/fuelroute.postman_collection.json)** · **[Walkthrough video](docs/walkthrough.mp4)**
+**[Live map](https://51-21-102-51.sslip.io)** · **[Live API documentation](https://51-21-102-51.sslip.io/api/v1/docs/)** · **[Postman collection](postman/fuelroute.postman_collection.json)** · **[Walkthrough video](https://cdn.jsdelivr.net/gh/MuaazTasawar/fuelroute@f8af5124607c551b452e55fe949eba95be88455c/docs/walkthrough.mp4)**
 
-[![Walkthrough: planning New York to Los Angeles on the live server](docs/walkthrough.gif)](docs/walkthrough.mp4)
+[![Walkthrough: planning New York to Los Angeles on the live server](docs/walkthrough.gif)](https://cdn.jsdelivr.net/gh/MuaazTasawar/fuelroute@f8af5124607c551b452e55fe949eba95be88455c/docs/walkthrough.mp4)
 
 *Click to watch the full walkthrough (1:53, captions, no sound)*
 
